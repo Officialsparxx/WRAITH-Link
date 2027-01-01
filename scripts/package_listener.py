@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "vpw-revc"
 LISTENER = ADAPTER / "car-listen"
 APP = "WRAITH-Link-Listener"
-PACKAGE = "WRAITH-Link-RevC-0.1.0-windows-x64"
+PACKAGE = "WRAITH-Link-RevC-0.1.1-windows-x64"
 LOCK = ROOT / "requirements-windows.lock"
 LAUNCHERS = {
     "01 Check Laptop.cmd": "--check",

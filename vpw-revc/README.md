@@ -36,6 +36,12 @@ With only DATA driving the nominal divider, GPIO10 is approximately `DATA × 10.
 
 The desk program uses a 150 mV GPIO10 target and an 800 mV upper bound for its joint check. A 60 mV **change** during the sending-path check is its minimum. These are program thresholds, independent of bus specifications. A successful loopback can mask bias, marginal timing or excessive pin voltage. The next independent checks are idle output under a known isolated load, signal amplitude, release timing, and reception from a known-good VPW source.
 
+### ADC channel release
+
+ESP-IDF 5.5.3 on the tested ESP32-S3 left ADC1 channel 9 selected after a one-shot read, even when GPIO10 was reconfigured as a digital input. The selected-channel mask was 0x200. The explicit release in [Espressif’s fix](https://github.com/espressif/esp-idf/commit/3df70237a145ca2280cbfa3c78217c8935e3fcb1) brought it back to zero. Both Rev C programs now release the pad after every read. The listener also deletes the ADC unit before listening.
+
+In a USB-only comparison, the same prototype averaged 607 mV on GPIO10 at 12 dB attenuation both with and without release between samples. With release and 2 ms gaps it averaged 608 mV. GPIO10 read low as a digital input in both conditions. This establishes the pad state between readings. It cannot establish the DATA voltage while the ADC is off. Measure that independently, with the adapter isolated, and investigate any bias before a vehicle connection. The warning thresholds remain unchanged.
+
 ### What the model shows
 
 The [ngspice model](simulation/sim.py) uses an averaged converter and simplified transistors, protection diodes and wiring. In a reference run of [the fault sweep](simulation/break_every_part.py), 75 single-component faults and the healthy circuit were evaluated in 11 states, for 836 cases.

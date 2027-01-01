@@ -87,7 +87,18 @@ static double volts(int p) {
     return i / g;
 }
 int gpio_get_level(int p) { return volts(p) > 1.65; }
-esp_err_t adc_oneshot_read(int a, int ch, int *raw) { (void)a; *raw = (int)(volts(ch + 1) * 1000); return 0; }
+// The S3 oneshot driver can leave the previous pad attached between reads.
+static int selected;
+void adc_oneshot_ll_disable_channel(int unit) {
+    if (unit != ADC_UNIT_1) fail("wrong ADC released");
+    selected = 0;
+}
+esp_err_t adc_oneshot_read(int a, int ch, int *raw) {
+    if (a != 1 || selected) fail("ADC pin held across reads");
+    selected = 1;
+    *raw = (int)(volts(ch + 1) * 1000);
+    return 0;
+}
 esp_err_t adc_cali_raw_to_voltage(int c, int raw, int *mv) { (void)c; *mv = raw; return 0; }
 int uart_read_bytes(int u, uint8_t *key, int n, int wait) {
     (void)u; (void)n;
@@ -108,6 +119,7 @@ static void go(const char *title, int clock, const char *send, double keep, doub
     printf("CASE %s\n", title);
     if (!setjmp(over)) app_main();
     if (!!send_low != (strchr(send, '0') || (strchr(send, 't') && !blue_off && strcmp(title, "self-test, joints bad")))) fail("pin 9 went low outside the Q3 check, or never did inside it");
+    if (selected) fail("ADC channel was left enabled");
     if (both_high) fail("both pump pins were high together");
     if (level[5] || level[15]) fail("a pump pin was left high");
     if (!out_on[9] || !level[9]) fail("pin 9 was not left high");

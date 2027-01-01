@@ -14,6 +14,7 @@
 #include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "hal/adc_ll.h"
 #include "soc/gpio_reg.h"
 
 #if !CONFIG_IDF_TARGET_ESP32S3 || !CONFIG_APP_BUILD_TYPE_PURE_RAM_APP || !CONFIG_ESP_CONSOLE_UART_DEFAULT
@@ -99,10 +100,16 @@ static int rest_mv(void) {
     int sum = 0;
     for (int i = 0; i < 64; ++i) {
         int raw, mv;
-        ESP_ERROR_CHECK(adc_oneshot_read(adc, ADC_CHANNEL_9, &raw));
+        // ESP-IDF 5.5.3 can keep the last S3 pad selected (espressif/esp-idf#19442).
+        // This single-task RAM application exclusively owns ADC1.
+        esp_err_t status = adc_oneshot_read(adc, ADC_CHANNEL_9, &raw);
+        adc_oneshot_ll_disable_channel(ADC_UNIT_1);
+        ESP_ERROR_CHECK(status);
         ESP_ERROR_CHECK(adc_cali_raw_to_voltage(cal, raw, &mv));
         sum += mv;
     }
+    ESP_ERROR_CHECK(adc_cali_delete_scheme_curve_fitting(cal));
+    ESP_ERROR_CHECK(adc_oneshot_del_unit(adc));
     return sum / 64;
 }
 

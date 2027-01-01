@@ -26,7 +26,7 @@ if not FROZEN:
 from wraith_link import serial_link as desk  # noqa: E402
 
 IMAGE = HERE / "car_listen.bin"
-IMAGE_SHA256 = "e5396a9f534b8d4f0c0dd0d6d8f5e38aa0716726977e5592f8647d209072dc4b"
+IMAGE_SHA256 = "107124675879c24529d451865a4c19939ab316411c932b48d5c2ea0a093270d1"
 LOGS = (Path(sys.executable).parent if FROZEN else HERE) / "logs"
 REST_TARGET_MV = 150
 REST_LIMIT_MV = 800
@@ -294,12 +294,14 @@ def main():
     print(f"Loading the listener on {port}...")
     ear, rest = connect(port)
     try:
-        print(f"Disconnected GPIO10 reading: {rest / 1000:.3f} V. This is not the DATA tip voltage.")
+        print(f"Startup GPIO10 sample with the car disconnected: {rest / 1000:.3f} V.")
+        print("ADC released before listening. Check the DATA tip separately.")
         if rest > REST_LIMIT_MV:
             raise desk.Stop("The input is above the bench limit. Keep the vehicle disconnected.")
         if rest > REST_TARGET_MV:
-            print("WARNING. GPIO10 exceeds the 0.150 V bench target. Check idle DATA against\n"
-                  "adapter GROUND with a meter. Leave the car disconnected if the bias is unexplained.")
+            print("WARNING. GPIO10 exceeds the 0.150 V bench target. Keep the car disconnected.\n"
+                  "Use a DC voltmeter at the external tips, black on adapter GROUND, red on DATA.\n"
+                  "A quiet digital input cannot explain a voltage offset.")
         if args.desk:
             check_desk(ear)
             return 0

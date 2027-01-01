@@ -3,7 +3,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 HERE = Path(__file__).resolve().parent
 VSWHERE = r'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'
-HEADERS = 'driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'
+HEADERS = 'driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot hal/adc_ll esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'
 studio = subprocess.run([VSWHERE, '-latest', '-products', '*', '-property', 'installationPath'], capture_output=True, text=True, check=True).stdout.strip()
 with tempfile.TemporaryDirectory(prefix='pumptest-') as d:
     for name in HEADERS.split():

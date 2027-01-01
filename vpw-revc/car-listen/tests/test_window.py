@@ -37,10 +37,10 @@ class Typed:
         for wait, text in self.keys: time.sleep(wait); yield text + '\n'
         time.sleep(30)
 
-def sit(esp, *keys, hint=15):
+def sit(esp, *keys, hint=15, desk=False):
     shown = io.StringIO(); keep = app.listen
     with tempfile.TemporaryDirectory() as d, patch.object(app.desk.loader, 'ports', return_value=['COM5']), patch.object(app.desk.loader, 'run_image'), patch.object(app.desk.loader.serial, 'Serial', return_value=esp), \
-         patch.object(app.Log.__init__, '__defaults__', (Path(d) / 'logs',)), patch.object(app, 'listen', lambda e, k, l: keep(e, k, l, hint)), patch.object(sys, 'stdin', Typed(*keys)), patch.object(sys, 'argv', ['listen.py']), redirect_stdout(shown):
+         patch.object(app.Log.__init__, '__defaults__', (Path(d) / 'logs',)), patch.object(app, 'listen', lambda e, k, l: keep(e, k, l, hint)), patch.object(sys, 'stdin', Typed(*keys)), patch.object(sys, 'argv', ['listen.py', '--desk'] if desk else ['listen.py']), redirect_stdout(shown):
         try: code = app.main()
         except app.desk.Stop as why: code = 1; print(why)
         saved = [p.read_text() for p in Path(d).rglob('*.txt')]
@@ -96,6 +96,16 @@ class Window(unittest.TestCase):
         code, text, _ = sit(Esp(rest=605), (0, ''), (.1, 'CHECKED'), (.1, ''), (.3, ''))
         self.assertEqual(code, 0)
         self.assertIn('LISTENING', text)
+
+    def test_desk_check_separates_startup_and_idle_voltage(self):
+        e = Esp(rest=607)
+        e.out += b'LISTEN TICK 1 0 0 0\nLISTEN TICK 2 0 0 0\nLISTEN TICK 3 0 0 0\n'
+        code, text, saved = sit(e, (0, ''), desk=True)
+        self.assertEqual((code, saved, e.sent, e.closed), (0, [], b'', True))
+        for item in ('Startup GPIO10', '0.607 V', 'ADC released', 'WARNING', 'Three quiet heartbeats'):
+            self.assertIn(item, text)
+        self.assertNotIn('LISTENING', text)
+        self.assertNotIn('CHECKED', text)
 
     def test_cancel_before_recording(self):
         code, text, saved = sit(Esp(), (0, ''), (.1, 'q'))

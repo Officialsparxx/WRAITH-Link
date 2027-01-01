@@ -18,6 +18,10 @@ START AT THE DESK
 
 3. Run "02 Desk Check.cmd" with the car still disconnected. Enter resets
    the ESP and loads the receiver into RAM. Expect three quiet heartbeats.
+   Version 0.1.1 releases the analog channel after each startup sample
+   and shuts down the ADC before listening. The printed GPIO10 value
+   comes from startup. Check the external DATA terminal independently
+   with USB power uninterrupted. An uncertain meter contact proves nothing.
    An ESP reset or loss of power clears the listener. Do not reset or
    unplug USB while connected to a vehicle.
 

@@ -13,6 +13,7 @@
 #include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "hal/adc_ll.h"
 #include "soc/gpio_reg.h"
 #include "limits_mv.h"
 
@@ -54,7 +55,11 @@ static int read_mv(adc_channel_t channel, adc_cali_handle_t cal) {
     int sum = 0;
     for (int i = 0; i < 64; ++i) {
         int raw, mv;
-        ESP_ERROR_CHECK(adc_oneshot_read(adc, channel, &raw));
+        // ESP-IDF 5.5.3 can keep the last S3 pad selected (espressif/esp-idf#19442).
+        // This single-task RAM application exclusively owns ADC1.
+        esp_err_t status = adc_oneshot_read(adc, channel, &raw);
+        adc_oneshot_ll_disable_channel(ADC_UNIT_1);
+        ESP_ERROR_CHECK(status);
         ESP_ERROR_CHECK(adc_cali_raw_to_voltage(cal, raw, &mv));
         sum += mv;
     }

@@ -6,10 +6,16 @@ This tool captures existing J1850 VPW traffic on the Rev C ESP32-S3 prototype. T
 
 ## Windows laptop
 
-1. From [Releases](https://github.com/Officialsparxx/WRAITH-Link/releases), get the **Windows x64** ZIP and `SHA256SUMS.txt`. The automatic GitHub source archive is for developers. Compare the output of `Get-FileHash -Algorithm SHA256 .\WRAITH-Link-RevC-0.1.0-windows-x64.zip` with the checksum. Extract the whole ZIP to a writable local directory. Keep the EXE and `_internal` together. The executable is unsigned.
+1. From [Releases](https://github.com/Officialsparxx/WRAITH-Link/releases), get the **Windows x64** ZIP and `SHA256SUMS.txt`. The automatic GitHub source archive is for developers. Compare the output of `Get-FileHash -Algorithm SHA256 .\WRAITH-Link-RevC-0.1.1-windows-x64.zip` with the checksum. Extract the whole ZIP to a writable local directory. Keep the EXE and `_internal` together. The executable is unsigned.
 2. Keep the vehicle disconnected. Close WRAITH and all other serial programs. Disconnect other CH343 devices. Connect the ESP's USB-to-UART port with a data cable. This build accepts VID/PID `1A86:55D3`. The native USB socket is for other applications.
 3. **01 Check Laptop** verifies the pinned RAM image, checks log storage and lists compatible devices without opening a port. Exit 2 means no matching bridge. Check the cable, socket and [WCH driver](https://www.wch-ic.com/downloads/CH343SER_EXE.html).
 4. **02 Desk Check** asks before resetting the ESP, loads the listener and checks three consecutive heartbeats for activity. Keep both leads off the vehicle and isolated throughout. A voltage warning still needs investigation even if all three heartbeats are quiet.
+
+### Why the startup voltage and the meter may differ
+
+From preview 0.1.1 the firmware releases the ESP32-S3 ADC channel after each startup sample. It shuts down the ADC before enabling digital listening. Older images could leave that analog path selected throughout the session. Use the updated image for idle checks. See [the measured behavior and driver fix](../README.md#adc-channel-release).
+
+The voltage shown at startup was sampled on **GPIO10 while the ADC was active**. After the heartbeats, an independent DC voltmeter on **DATA relative to adapter GROUND** checks a different node with the ADC off. Keep USB uninterrupted and the car disconnected. Use accessible insulated contacts with a verified meter. A blank display, lost contact or an ESP reset gives an inconclusive result. Avoid bare solder joints. The software cannot read the terminal voltage with its ADC off.
 
 ## Before a vehicle connection
 

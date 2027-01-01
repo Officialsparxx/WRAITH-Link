@@ -4,6 +4,8 @@ Open hardware experiments, ESP32-S3 firmware and offline USB tools for vehicle i
 
 **Rev C is an experimental J1850 VPW adapter.** A prototype passed 100 of 100 isolated self-echo messages. The physical interface is still under evaluation. The passive listener can record traffic that is already present. It has no vehicle request, ECU readout or programming command.
 
+Use **0.1.1 or later** for new desk checks. It [releases the ADC input](vpw-revc/README.md#adc-channel-release) before listening. A startup reading cannot replace an independent voltage measurement on the isolated DATA terminal.
+
 ## Choose a starting point
 
 | Goal | Start here |
