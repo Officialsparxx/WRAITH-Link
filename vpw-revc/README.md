@@ -9,6 +9,7 @@ A USB-powered ESP32-S3 prototype with a resistor-divider receiver and a separate
 | [Interactive guide](picture-guide.html) | Download and open locally. Select components and solder joints or follow the assembly sequence. |
 | [Full wiring](wiring-picture.png) and [net list](simulation/wiring.csv) | Check values, bands, polarities and connections. The drawing shows an optional desk load and a removable transmitter link. |
 | [Transistor orientation](transistor-soldering.png) | Compare the package and actual part datasheet before soldering. |
+| [Idle DATA meter connections](idle-meter.svg) | Follow the two external leads with the vehicle disconnected. Use the 0.1.1 or newer listener with the pump off. |
 | [Initial meter setup](meter-check.png) | Isolated initial power setup only. Never leave the temporary jumper installed. |
 | [Desk and fixed wiring](desk-and-car.png) and [plug orientation](obd-plug-picture.png) | Compare connector faces and identify the two intended contacts on a confirmed VPW interface. |
 | [Bench test](pump-test/README.md) | Active, isolated self-test only. Leave every vehicle lead disconnected. |
