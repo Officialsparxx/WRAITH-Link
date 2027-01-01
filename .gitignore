@@ -1,0 +1,46 @@
+# Local development and release artifacts
+.venv/
+.vscode/
+.idea/
+.pio/
+__pycache__/
+*.py[cod]
+*.obj
+*.exe
+*.spec
+*.built.html
+*.log
+*.zip
+*.bak
+*.tmp
+*.local.*
+.env
+.env.*
+*.key
+*.pem
+build/
+dist/
+*.egg-info/
+sdkconfig
+sdkconfig.old
+Thumbs.db
+.DS_Store
+
+# Private captures, measurements and build photos
+logs/
+captures/
+listen-*.txt
+*.health.tsv
+*.jpg
+*.jpeg
+*.heic
+vpw-revc/simulation/fm_*.json
+
+# Local archives of earlier, independent circuit experiments
+/tmp/
+/review-revc/
+/hardware/
+/vpw-input/
+/vpw-bench/
+/vpw-revb/
+/probe/

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WRAITH-Link picture guide</title>
+<meta name="description" content="Interactive WRAITH-Link Rev C wiring diagram, parts list, build sequence, and J1850 VPW plug orientation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+{{FONTS}}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101c27);--ink:light-dark(#15293a,#e8f0f5);--soft:light-dark(#4a6070,#a9bcc9);--line:light-dark(#d3dde1,#2c4152);--blue:#17619f;--deep:light-dark(#17619f,#0f4674);--yellow:#ffd21f;--fill:light-dark(#edf4f9,#1a2c3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Fira Sans','Segoe UI',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.tag,th,.count,svg text{font-family:'Fira Sans Condensed','Arial Narrow',Arial,sans-serif}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit}
+button{font-size:17px;font-weight:700;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 6px #15293a}
+header{background:var(--deep);color:#fff;padding:22px max(20px,3vw) 20px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.2vw,46px)}
+header p{margin:6px 0 0}
+nav{display:flex;gap:6px;margin-left:-12px}
+nav a{padding:10px 12px;font-weight:600;text-decoration:none;border-radius:8px}
+nav a:hover{background:#ffffff26}
+.warn{background:var(--yellow);color:#1b1400;padding:10px max(20px,3vw);margin:0;max-width:none;font-weight:600}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);align-items:start}
+.view{position:sticky;top:0;height:clamp(440px,calc((100vw - 400px)*.655),100vh);background:#fff;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.view:focus-visible{outline-offset:-4px;box-shadow:none}
+#scene{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
+.whole #scene{touch-action:pan-y}
+#scene:active{cursor:grabbing}
+#scene [data-s]{transition:opacity .25s}
+#scene .past{opacity:.45}#scene .off{opacity:.07}
+#scene .halo{fill:transparent;stroke:none;pointer-events:all}
+#scene path.halo{fill:none;stroke:transparent;pointer-events:stroke}
+#scene .hit .halo{fill:var(--yellow)}#scene .hit path.halo{fill:none;stroke:var(--yellow)}
+#scene .p,#scene .j,#scene .n,#scene .b,#scene .t[data-p]{cursor:pointer}
+.zoom{display:flex;gap:6px;align-items:center;padding:6px 10px 8px max(18px,2vw);color:#4a6070;font-size:15px}
+.zoom span{flex:1}
+.zoom button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:#15293a;color:#fff;font-size:20px}
+.zoom button:hover{background:var(--blue)}
+.card{position:absolute;left:12px;width:min(370px,calc(100% - 24px));background:#15293a;color:#fff;border-radius:14px;padding:14px 16px 12px;font-size:15px;line-height:1.42;cursor:auto;touch-action:auto;max-height:calc(100% - 78px);overflow:auto}
+.card.low{bottom:66px}.card.high{top:12px}
+.card h3{font-size:22px;padding-right:40px;margin-bottom:6px}
+.card p{margin:0 0 8px}.card .dim{color:#b9cad6}
+.card ul{list-style:none;margin:0 0 8px;padding:0}.card li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.card .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:26px;color:#fff}
+.tag{display:inline-block;flex:none;border:0;border-radius:8px;padding:3px 9px;font-size:16px;font-weight:700;line-height:1.3;color:#fff;background:var(--c)}
+button.tag{min-height:32px}.card .tag{box-shadow:0 0 0 1.5px #ffffff59}
+button.tag:hover{box-shadow:0 0 0 3px var(--yellow)}
+.panel{padding:20px clamp(18px,2vw,28px) 36px;border-left:1px solid var(--line);align-self:stretch}
+.pager{display:flex;gap:8px;margin-bottom:20px}
+.pager button{flex:1;height:46px;border:0;border-radius:10px;background:var(--fill)}
+.pager #next{flex:1.6;background:var(--deep);color:#fff}
+.pager button:hover{box-shadow:inset 0 0 0 2px var(--yellow)}
+.pager button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.panel h2{font-size:32px;margin-bottom:10px}
+.of{color:var(--soft);font-weight:600;margin-bottom:4px}
+.js .step:not(.on){display:none}
+.step ul,.step ol{margin:0 0 14px;padding:0;list-style:none}
+.todo li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px;padding:10px 0;border-top:1px solid var(--line)}
+.todo li:last-child{border-bottom:1px solid var(--line)}
+.todo input{width:24px;height:24px;margin:4px 0 0;accent-color:var(--blue)}
+.todo .tag{justify-self:start;margin-bottom:4px}
+.todo label{display:block;cursor:pointer}
+.todo li:has(:checked) label{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--line)}
+.how{counter-reset:h}.step .how{margin:4px 0 18px}.how li{counter-increment:h;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;margin-bottom:18px}.how svg{grid-column:1/-1;display:block;width:100%;height:auto;margin-bottom:8px}.how li::before{content:counter(h);grid-row:2;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font:700 18px/28px 'Fira Sans Condensed',sans-serif;text-align:center}.how b{display:block;font:700 20px/1.25 'Fira Sans Condensed',sans-serif}
+.new{display:inline-block;background:var(--yellow);color:#1b1400;border-radius:7px;padding:2px 8px;margin:0 0 4px 6px;font:700 15px/1.3 'Fira Sans Condensed',sans-serif;vertical-align:top}
+.legs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.notes li{background:var(--yellow);color:#1b1400;padding:10px 14px;margin-bottom:6px;border-radius:10px}
+.then{counter-reset:n}.then li{counter-increment:n;padding:6px 0 6px 34px;position:relative}
+.then li::before{content:counter(n);position:absolute;left:0;top:7px;width:23px;height:23px;border-radius:50%;background:var(--deep);color:#fff;font:700 15px/23px 'Fira Sans Condensed',sans-serif;text-align:center}
+.reads{width:100%;border-collapse:collapse;margin:0 0 14px}.reads td{padding:9px 0;border-top:1px solid var(--line)}.reads td+td{text-align:right;font-weight:600}.reads tr:last-child td{border-bottom:1px solid var(--line)}
+.list button{width:100%;min-height:46px;display:flex;gap:12px;align-items:baseline;justify-content:space-between;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px}
+.list li:last-child button{border-bottom:1px solid var(--line)}
+.list button:hover{background:var(--fill)}
+.list small{font:400 14px 'Fira Sans',sans-serif;color:var(--soft);white-space:nowrap}
+.band{padding:clamp(36px,5vw,64px) max(20px,5vw)}
+.band>div{max-width:1240px;margin:auto}
+.band h2{font-size:clamp(32px,3.6vw,42px);margin-bottom:12px}
+.parts{border-top:1px solid var(--line)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 24px;margin-top:26px}
+.tray svg{display:block;width:100%;height:96px;background:#fff;border-radius:12px}
+.tray h3{font-size:21px;margin:10px 0 2px}.tray .count{color:light-dark(#17619f,#8cc6f3)}
+.nb{white-space:nowrap}.tray p{margin:0;font-size:15px;line-height:1.4}.tray .ids{color:var(--soft)}
+.pair{display:grid;grid-template-columns:414fr 898fr;gap:20px 28px;margin:24px 0 26px}.pair figcaption{margin:0 0 8px;font:700 24px/1.1 'Fira Sans Condensed',sans-serif}.pair svg{background:#fff;border-radius:12px}
+.changes{list-style:none;margin:0;padding:0;counter-reset:c;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 28px}.changes li{counter-increment:c;padding-left:42px;position:relative}.changes li::before{content:counter(c);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#17619f;color:#fff;font:700 19px/30px 'Fira Sans Condensed',sans-serif;text-align:center}.changes b{display:block;font:700 21px/1.35 'Fira Sans Condensed',sans-serif}
+.car{border-top:1px solid var(--line)}.obd{background:var(--deep);color:#fff}
+.plugs{display:grid;grid-template-columns:660fr 524fr 524fr;gap:20px 28px;margin:26px 0 8px;align-items:end}
+figure{margin:0}figure svg{display:block;width:100%;height:auto}figcaption{margin-top:8px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px clamp(28px,4vw,60px);margin-top:28px}
+.pins{border-collapse:collapse;width:100%}.pins th{text-align:left;font-size:18px;padding:0 14px 8px 0}
+.pins td{border-top:1px solid #ffffff40;padding:9px 14px 9px 0;vertical-align:top}.pins td:last-child,.pins th:last-child{padding-right:0}
+.pins td:first-child{white-space:nowrap}
+.pin{display:inline-block;min-width:32px;text-align:center;border-radius:7px;padding:2px 7px;font:700 18px/1.4 'Fira Sans Condensed',sans-serif;background:var(--c);color:var(--t);box-shadow:0 0 0 1.5px #ffffffb0}
+.stop{background:var(--yellow);color:#1b1400;border-radius:14px;padding:18px 20px;margin-bottom:18px}.stop h3{font-size:24px;margin-bottom:8px}.stop p:last-child{margin:0}
+footer{padding:22px max(20px,5vw) 34px;color:var(--soft);font-size:15px}footer p{max-width:1240px;margin:0 auto}
+@media(max-width:900px){
+ .bench{grid-template-columns:minmax(0,1fr)}
+ .view{height:min(52vh,72vw);min-height:250px;z-index:2;border-bottom:1px solid var(--line)}
+ .panel{border-left:0}
+ .pair{grid-template-columns:minmax(0,1fr)}.pair figure:first-child{max-width:46.1%;min-width:200px}
+ .plugs{grid-template-columns:minmax(0,1fr);max-width:520px}.plugs figure+figure{width:79.4%}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .card,.card.low,.card.high{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:44vh;box-shadow:0 0 0 3px var(--yellow)}
+}
+@media(max-width:480px){.tray{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.tray h3{font-size:19px}.pins td,.pins th{padding-right:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#scene [data-s]{transition:none}}
+@media print{.js .step:not(.on){display:block}.pager,.zoom,.card,nav{display:none}.bench{display:block}.view{position:static;height:60vw}.step{break-inside:avoid;margin-bottom:24px}}
+</style>
+</head>
+<body>
+<script>document.body.className='js'</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{{SYMBOLS}}</svg>
+<header>
+  <div><h1>WRAITH-Link Rev&nbsp;C picture guide</h1><p>One blue board, powered by USB. Every part the right way round, and every joint it is soldered to.</p></div>
+  <nav><a href="#wiring">Wiring</a><a href="#parts">Parts</a><a href="#car">Car version</a><a href="#obd">OBD plug</a></nav>
+</header>
+<p class="warn">Experimental Rev C hardware. Keep the vehicle disconnected during assembly and bench tests. R13 is 2.2 kΩ, R14 is 680 Ω and the boost output target is 9.5 V.</p>
+<main>
+<section class="bench" id="wiring">
+  <div class="view whole" id="view" tabindex="0" role="group" aria-label="Wiring picture. Drag to move, plus and minus to zoom, zero to fit. The steps beside it list the same connections in words.">
+    <svg id="scene" viewBox="0 0 {{W}} {{H}}" role="img" aria-label="All parts of the circuit from above, joined by colored wires and named solder joints">{{SCENE}}</svg>
+    <div class="card low" id="card" hidden></div>
+    <div class="zoom"><span>Tap a part or dot. Drag to move.</span><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit">Fit</button></div>
+  </div>
+  <div class="panel" id="panel">
+    <div class="pager"><button id="prev">Back</button><button id="all">All steps</button><button id="next">Start building</button></div>
+    <section class="step on" id="s0">
+      <h2>Build it in eight steps</h2>
+      <p>Tap any part or solder dot to see what it is and what it joins. Only step 4 needs power and a meter, to set the blue board.</p>
+      <ul class="list">{{LIST}}</ul>
+    </section>
+    {{STEPS}}
+  </div>
+</section>
+<section class="band parts" id="parts"><div>
+  <h2>Lay these out first</h2>
+  <p>Resistors and capacitors work either way round. The diodes, transistors and boards do not. Every resistor here also has a gold band at one end.</p>
+  <p>Verify each diode marking and band orientation. Check transistor pinouts against the exact part you have.</p>
+  <div class="tray">{{TRAY}}</div>
+</div></section>
+<section class="band car" id="car"><div>
+  <h2>What changes for the car</h2>
+  <p>It is the same build. On the desk, R12 pretends to be the car. In the car, the OBD plug takes its place.</p>
+  <div class="pair"><figure><figcaption>On the desk</figcaption>{{DESK}}</figure><figure><figcaption>In the car</figcaption>{{CAR}}</figure></div>
+  <ol class="changes">{{CHANGES}}</ol>
+</div></section>
+<section class="band obd" id="obd"><div>
+  <h2>Where the OBD pins go</h2>
+  <p>Two wires go to the car: LINE to pin 2, and ground to pin 5. You need both, because the car can only measure the signal against a shared ground. The car’s battery pin is never used.</p>
+  <div class="plugs">{{PLUGS}}</div>
+  <p>The numbers run backward when you look at the blades. Hold the wide edge up and trust the numbers molded into the plug.</p>
+  <div class="two">
+    <table class="pins"><thead><tr><th>Pin</th><th>VPW application</th><th>Your plug’s wire</th></tr></thead><tbody>{{PINS}}</tbody></table>
+    <div>
+      <div class="stop"><h3>Before any connection</h3><p>Use only with a confirmed J1850 VPW interface. Prove the wiring and the idle DATA voltage on the isolated bench first.</p><p>Remove R12 for the vehicle. Open J1 if fitted. A solder bridge leaves the transmitter connected even with passive firmware.</p><p>Use the listener on a battery-powered laptop. Wait for LISTENING before attaching the plug. Disconnect the plug before USB.</p><p>Keep the engine off. Never drive, transmit, or flash with this prototype.</p></div>
+      <p>Check the molded numbers. With the plug detached from the car and electronics, trace each conductor by continuity and check for shorts. Use an insulated, secured connector. Never measure resistance on a live socket.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><p>Drawn from the same wiring list that was simulated. All {{PINCOUNT}} lead connections were checked against it. Part sizes are not to scale and any wire color will do. The names are what matter.</p></footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+const view = $('view'), scene = $('scene'), card = $('card'), panel = $('panel'), last = D.steps.length;
+const state = { step: 0, done: {} }, KEY = 'wraith-link-revc-guide';
+let box = { x: 0, y: 0, w: D.w, h: D.h }, target = [0, 0, D.w, D.h], raf = 0, follow = true;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+// ---- moving around the picture
+const paint = () => scene.setAttribute('viewBox', [box.x, box.y, box.w, box.h].map(n => n.toFixed(1)).join(' '));
+function fit([x, y, w, h]) { const a = scene.clientWidth / scene.clientHeight || 1.6, W = Math.max(w, h * a); return { x: x + w / 2 - W / 2, y: y + h / 2 - W / a / 2, w: W, h: W / a }; }
+function glide(to, quick) {
+  cancelAnimationFrame(raf);
+  const from = { ...box }, t0 = performance.now(), still = quick || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function frame(t) { const k = still ? 1 : Math.min(1, Math.max(0, (t - t0) / 380)), e = 1 - (1 - k) ** 3; for (const p in to) box[p] = from[p] + (to[p] - from[p]) * e; paint(); if (k < 1) raf = requestAnimationFrame(frame); })(t0);
+}
+function look(b, quick) { target = b; follow = true; view.classList.toggle('whole', b[2] === D.w); glide(fit(b), quick); }
+function keep(b) { b.x = Math.min(D.w - b.w * .3, Math.max(-b.w * .7, b.x)); b.y = Math.min(D.h - b.h * .3, Math.max(-b.h * .7, b.y)); return b; }
+function zoom(k, px = scene.clientWidth / 2, py = scene.clientHeight / 2, smooth = true) {
+  const max = fit([0, 0, D.w, D.h]).w * 1.05, w = Math.min(max, Math.max(170, box.w / k)), r = w / box.w, fx = px / scene.clientWidth, fy = py / scene.clientHeight;
+  const to = keep({ x: box.x + box.w * fx * (1 - r), y: box.y + box.h * fy * (1 - r), w, h: box.h * r });
+  follow = false; view.classList.toggle('whole', w > max * .93);
+  if (smooth) glide(to); else { cancelAnimationFrame(raf); box = to; paint(); }
+}
+const resized = new ResizeObserver(() => { if (follow) glide(fit(target), true); else { box.h = box.w * scene.clientHeight / scene.clientWidth; paint(); } });
+$('zin').onclick = () => zoom(1.5); $('zout').onclick = () => zoom(1 / 1.5); $('zfit').onclick = () => look([0, 0, D.w, D.h]);
+view.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = scene.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
+view.addEventListener('keydown', e => {
+  if (e.target !== view) return;
+  const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (go) { follow = false; glide(keep({ ...box, x: box.x + go[0] * box.w * .15, y: box.y + go[1] * box.h * .15 })); } else if (e.key === '+' || e.key === '=') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4); else if (e.key === '0') look([0, 0, D.w, D.h]); else return;
+  e.preventDefault();
+});
+const fingers = new Map(); let moved = false, gap = 0;
+view.addEventListener('pointerdown', e => { if (e.target.closest('.zoom,.card')) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = false; gap = 0; });
+view.addEventListener('pointermove', e => {
+  const was = fingers.get(e.pointerId); if (!was) return;
+  if (fingers.size === 1) {
+    const dx = e.clientX - was[0], dy = e.clientY - was[1];
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) { moved = true; try { scene.setPointerCapture(e.pointerId); } catch {} }
+    if (view.classList.contains('whole') && e.pointerType === 'touch') return;
+    cancelAnimationFrame(raf); follow = false; box = keep({ ...box, x: box.x - dx * box.w / scene.clientWidth, y: box.y - dy * box.h / scene.clientHeight }); paint(); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  } else {
+    moved = true; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = scene.getBoundingClientRect();
+    if (gap) zoom(d / gap, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false); gap = d;
+  }
+});
+const lift = e => { const had = fingers.delete(e.pointerId); gap = 0; if (had && e.type === 'pointerup' && !moved && !fingers.size) tap(document.elementFromPoint(e.clientX, e.clientY)); };
+view.addEventListener('pointerup', lift); view.addEventListener('pointercancel', lift);
+
+// ---- what is this?
+const chip = n => `<button class="tag" style="--c:${D.nets[n].c}${n === 'VIN' ? ';color:#1b1400' : ''}" data-net="${n}">${esc(D.nets[n].t)}</button>`;
+function clear() { scene.querySelectorAll('.hit').forEach(e => e.classList.remove('hit')); card.hidden = true; }
+function pick(kind, id) {
+  clear();
+  const hits = [...scene.querySelectorAll(`[data-${kind}="${id}"]`)]; hits.forEach(e => e.classList.add('hit'));
+  const area = scene.getBoundingClientRect(), seen = hits.filter(e => e.matches('.j,.p') && !e.closest('.off')).map(e => e.getBoundingClientRect()).filter(r => r.bottom > area.top && r.top < area.bottom && r.right > area.left && r.left < area.right);
+  const high = seen.length > 0 && seen.reduce((n, r) => n + (r.top + r.bottom) / 2, 0) / seen.length > area.top + area.height / 2;
+  if (kind === 'p') { const p = D.parts[id]; card.innerHTML = `<h3>${esc(p.t)}</h3><p>${esc(p.way)}${p.bands ? ` Bands: ${esc(p.bands)}, gold.` : ''}</p><ul>${p.ends.map(([a, n]) => `<li>${esc(a)} → ${chip(n)}</li>`).join('')}</ul><p class="dim">${esc(p.job)}</p>`; }
+  else { const n = D.nets[id]; card.innerHTML = `<h3>${esc(n.joint)}</h3><p>${esc(n.d)}.</p><p><b>Joined here:</b> ${esc(n.leads)}.</p>${n.v ? `<p class="dim">At rest the meter should read ${esc(n.v)}.</p>` : ''}`; }
+  card.insertAdjacentHTML('beforeend', '<button class="x" aria-label="Close">×</button>');
+  card.className = 'card ' + (high ? 'high' : 'low'); card.hidden = false;
+}
+function tap(el) {
+  const g = el && el.closest('#scene [data-p],#scene [data-n]'); if (!g || g.closest('.off')) return clear();
+  g.dataset.p ? pick('p', g.dataset.p) : pick('n', g.dataset.n);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('.card .x')) return clear();
+  const b = e.target.closest('[data-net]'); if (!b) return;
+  pick('n', b.dataset.net);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+const gone = new IntersectionObserver(e => { if (!e[0].isIntersecting) clear(); }); gone.observe(view);
+
+// ---- steps
+function show(n, quick) {
+  state.step = n; clear();
+  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i === n));
+  scene.querySelectorAll('[data-s]').forEach(e => {
+    const s = e.dataset.s.split(' ').map(Number), first = Math.min(...s), now = !n || s.includes(n) || (n === 7 && first > 1 && first < 7);
+    e.classList.toggle('past', !now && first > 1 && first < n); e.classList.toggle('off', !now && !(first > 1 && first < n));
+  });
+  look(n ? D.steps[n - 1] : [0, 0, D.w, D.h], quick);
+  $('prev').disabled = !n; $('all').disabled = !n; $('next').disabled = n === last; $('next').textContent = n ? n === last ? 'Last step' : 'Next step' : 'Start building';
+  save();
+}
+function walk(n) { show(n); if (panel.getBoundingClientRect().top < 0 || matchMedia('(max-width:900px)').matches) $('wiring').scrollIntoView(); }
+$('prev').onclick = () => walk(state.step - 1); $('next').onclick = () => walk(state.step + 1); $('all').onclick = () => walk(0);
+document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => walk(+b.dataset.go); });
+const boxes = [...document.querySelectorAll('.todo input')];
+function tally() { document.querySelectorAll('[data-go]').forEach(b => { const mine = boxes.filter(i => i.id.startsWith('t' + b.dataset.go + '-')), n = mine.filter(i => i.checked).length; b.querySelector('small').textContent = !mine.length ? '' : n === mine.length ? 'Done' : `${n} of ${mine.length}`; }); }
+boxes.forEach(i => { i.onchange = () => { if (i.checked) state.done[i.id] = 1; else delete state.done[i.id]; tally(); save(); }; });
+function start() { Object.assign(state, load()); state.done = state.done || {}; boxes.forEach(i => { i.checked = !!state.done[i.id]; }); tally(); show(Math.min(last, Math.max(0, state.step | 0)), true); resized.observe(scene); }
+start();
+}
+</script>
+</body>
+</html>

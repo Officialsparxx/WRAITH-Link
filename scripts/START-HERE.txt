@@ -1,0 +1,57 @@
+WRAITH-Link  /  Rev C passive listener
+Windows 10 or 11, x64  |  Experimental, unsigned  |  Keep the car disconnected
+
+Extract the entire ZIP to a writable local folder. Keep the EXE and _internal
+together. No Python, WRAITH, internet or administrator rights are needed to
+run the program. Windows may need a WCH CH343 driver. Sort that out at home.
+Use only a verified release. Do not disable antivirus or system protections.
+
+START AT THE DESK
+
+1. Close all other serial programs. Keep both adapter leads isolated from
+   each other and the vehicle. Connect USB to the ESP32-S3's CH343 UART
+   socket with a data cable. Disconnect other CH343 boards.
+
+2. Run "01 Check Laptop.cmd". It checks the exact listener image, log
+   storage and the USB device list. It does not open a port or reset the ESP.
+   No CH343? Check the socket, cable and driver.
+
+3. Run "02 Desk Check.cmd" with the car still disconnected. Enter resets
+   the ESP and loads the receiver into RAM. Expect three quiet heartbeats.
+   An ESP reset or loss of power clears the listener. Do not reset or
+   unplug USB while connected to a vehicle.
+
+STOP HERE IF ANYTHING IS UNRESOLVED
+
+* A bench loopback pass checks self-echo only. Verify the final assembly,
+  including R13 (2.2 kOhm), R14 (680 Ohm), no R12 load, correct polarity,
+  secure joints, strain relief and insulation. No bare probes in a socket.
+* GPIO10 is an internal measurement point. Check the actual isolated DATA
+  terminal to adapter GROUND on DC volts with the pump off. Use COM and V.
+  Expect near zero. Stop if the reading is elevated, drifts or is unknown.
+  Resolve any GPIO10 warning separately. CHECKED is not a troubleshooting step.
+* If J1 opens, open it for passive use with power off. A fixed D5-to-R9
+  connection leaves the transmitter attached. A fault can still load the bus.
+* Trace the detached plug and verify the vehicle's own service information.
+  This is for confirmed J1850 VPW only. Pin 2 = DATA, pin 5 = signal ground.
+  Pin 16 may be live. Leave every other terminal insulated and unconnected.
+  Do not use this prototype on CAN, to transmit, while driving or to program.
+
+ONLY AFTER ALL CHECKS PASS
+
+Park, ignition off, parking brake set. Use the laptop on battery. Keep all
+chargers disconnected. Leave the vehicle plug out. Run "03 Start Listener.cmd".
+Follow its prompts and wait for LISTENING with a log path. Only then attach
+the secured plug. Turn the key to ON without starting the engine. After
+about 30 seconds switch off, disconnect the vehicle plug, then press Enter.
+Disconnect USB last. If anything is abnormal, stop and disconnect the
+vehicle plug immediately. Never attach a different program to the port.
+
+Keep both files in logs together and private. The .txt file holds frames.
+The .health.tsv file holds heartbeats, line activity and dropped data.
+Silence cannot rule out a quiet vehicle, a wiring issue or missed traffic.
+Do not try the pump test or a tuning application to provoke a response.
+
+Project and source     https://github.com/Officialsparxx/WRAITH-Link
+Driver from WCH        https://www.wch-ic.com/downloads/CH343SER_EXE.html
+Open Plug-orientation.png locally to compare socket and plug orientation.

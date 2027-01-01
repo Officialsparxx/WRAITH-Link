@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>WRAITH-Link OBD plug picture</title><style>
+{{FONTS}}
+*{box-sizing:border-box;margin:0}body{width:1760px;background:#17619f;color:#fff;font:25px/1.4 'Fira Sans',sans-serif}
+h1,h2,h3,th,svg text{font-family:'Fira Sans Condensed',sans-serif}
+header{padding:40px 60px 10px}h1{font-size:60px;line-height:1.05;margin-bottom:12px}header p{font-size:28px;max-width:1250px}
+.plugs{display:grid;grid-template-columns:660fr 524fr 524fr;gap:36px;padding:26px 60px 10px;align-items:end}figure{margin:0}figure svg{display:block;width:100%;height:auto}figcaption{font-weight:600;font-size:26px;margin-top:10px}
+.hint{padding:8px 60px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:56px;padding:34px 60px 50px}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:28px;padding:0 20px 10px 0}td{border-top:1.5px solid #ffffff4d;padding:12px 20px 12px 0;vertical-align:top}td:first-child{white-space:nowrap}
+.pin{display:inline-block;min-width:46px;text-align:center;border-radius:9px;padding:2px 9px;font:700 27px/1.35 'Fira Sans Condensed',sans-serif;background:var(--c);color:var(--t);box-shadow:0 0 0 2px #ffffffb0;margin-right:4px}
+.stop{background:#ffd21f;color:#1b1400;border-radius:18px;padding:26px 30px;margin-bottom:26px}.stop h3{font-size:36px;line-height:1.1;margin-bottom:12px}.stop p+p{margin-top:14px}
+</style><svg width="0" height="0" style="position:absolute">{{SYMBOLS}}</svg>
+<header><h1>Where the OBD pins go</h1><p>Two wires go to the car: LINE to pin 2, and ground to pin 5. The car’s battery pin is never used.</p></header>
+<div class="plugs">{{PLUGS}}</div><p class="hint">The numbers run backward when you look at the blades. Hold the wide edge up and trust the numbers molded into the plug.</p>
+<div class="two"><table><thead><tr><th>Pin</th><th>VPW application</th><th>Your plug’s wire</th></tr></thead><tbody>{{PINS}}</tbody></table>
+<div><div class="stop"><h3>Before any connection</h3><p>Use only with a confirmed J1850 VPW interface. Prove the wiring and the idle DATA voltage on the isolated bench first.</p><p>Remove R12 for the vehicle. Open J1 if fitted. A solder bridge leaves the transmitter connected even with passive firmware.</p><p>Use the listener on a battery-powered laptop. Wait for LISTENING before attaching the plug. Disconnect the plug before USB.</p><p>Keep the engine off. Never drive, transmit, or flash with this prototype.</p></div>
+<p>Check the molded numbers. With the plug detached from the car and electronics, trace each conductor by continuity and check for shorts. Use an insulated, secured connector. Never measure resistance on a live socket.</p></div></div></html>
