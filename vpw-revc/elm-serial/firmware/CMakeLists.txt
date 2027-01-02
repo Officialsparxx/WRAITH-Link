@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+if(WRAITH_BENCH_VBAT)
+    project(link_rx_vbat_sim)
+else()
+    project(link_elm)
+endif()

@@ -21,7 +21,8 @@ PARTS = {
     # R13 keeps the pump's 9 V from lifting that pin above 3.6 V while the ESP resets
     'R5': _r(100e3, 'VG', 'TX'), 'R13': _r(2.2e3, 'TX', 'V33'), 'R7': _r(68, 'V9', 'NP'), 'Q2': _q('GQ', 'NP', 'H'), 'D4': _sb('VG', 'VF'), 'R8': _r(22e3, 'VF', 'GQ'),
     'Q3': _q('TX', 'GQ', '0'), 'D5': ('SI', '1N4148', dict(A='H', K='B')),
-    # listener. R14 lifts the pin enough that a weak 6.25 V signal still counts as high with 5 percent resistors
+    # R14 raises the divider ratio. At 6.25 V, opposed 5% tolerances leave
+    # only 3.9 mV of ideal high-level margin at 3.3 V, before any other loss.
     'R9': _r(10e3, 'B', 'M'), 'R10': _r(4.7e3, 'M', 'RX'), 'R14': _r(680, 'RX', 'RL'), 'R11': _r(10e3, 'RL', '0'),
 }
 ALT = {}
@@ -39,7 +40,7 @@ class Case:
     pump_hz: float = 50e3
     fault: tuple = ()                                # (ref, kind)
     send: bool = True                                # adapter sends FRAME at 20 ms
-    car: bool = False                                # another module sends FRAME at 20 ms
+    car: bool = False                                # external fixture sends car_frame at start
     freeze: str = ''                                 # at 20 ms pins stop dead: PA PB TX as 0/1/z, e.g. '000'
     usb: bool = True                                 # False: adapter never powered
     unplug: bool = False                             # USB pulled at the start time
@@ -52,14 +53,29 @@ class Case:
     uv: float = 8                                    # how sharply the boost chip cuts out near 1.93 V
     alt: str = ''                                    # name of an alternative parts table
     over: tuple = ()                                 # ((ref, value), ...) to try other part values
+    # Optional extra node for the external DATA lead. 0 keeps the original
+    # single node. inf removes the lead, leaving the local echo path intact.
+    lead_ohms: float = 0
+    car_frame: bytes = FRAME
 
 def divider(up, low, r=1.0): return (('R9', 10e3 * up / r), ('R10', 4.7e3 * up / r), ('R14', 680 * low / r), ('R11', 10e3 * low / r))
-def hear(r, c, up=.75, dn=.25):
-    """Read the frame back from the voltage on ESP pin 10. The pin turns on at up * 3V3 and off at dn * 3V3."""
-    m = r['t'] > c.start - 1e-4; w = np.diff(edges(r['t'][m] * 1e6, r['rx'][m] / r['v33'][m], up, dn))
-    if len(w) != 1 + 8 * len(FRAME) or not 163 < w[0] <= 239 or w[1:].min() <= 34 or w[1:].max() > 163: return False
+def rx_edges(r, c, up=.75, dn=.25):
+    """Modeled GPIO10 transitions in microseconds, with thresholds relative to the live supply."""
+    m = r['t'] > c.start - 1e-4
+    if not c.usb or c.unplug or np.any(r['v33'][m] <= 0):
+        raise ValueError('A digital receiver needs a powered ESP.')
+    return edges(r['t'][m] * 1e6, r['rx'][m] / r['v33'][m], up, dn)
+
+def matches_frame(transitions, frame):
+    """Check the pulse widths and every bit against one known, nonempty frame."""
+    w = np.diff(transitions)
+    if not frame or len(w) != 1 + 8 * len(frame) or not 163 < w[0] <= 239 or w[1:].min() <= 34 or w[1:].max() > 163: return False
     active = np.arange(len(w) - 1) % 2 == 1  # the first bit after the start pulse is a gap; a short pulse or a long gap is a 1
-    return np.packbits((w[1:] <= 96) == active).tobytes() == FRAME
+    return np.packbits((w[1:] <= 96) == active).tobytes() == frame
+
+def hear(r, c, up=.75, dn=.25):
+    """Check reception at the ESP pin independently of timing on the bus."""
+    return matches_frame(rx_edges(r, c, up, dn), c.car_frame if c.car else FRAME)
 PINS = ((.75, .25), (.75, .74), (.5, .49), (.26, .25))  # the chip only promises to switch somewhere between a quarter and three quarters
 def seq(t0, frame, hi, lo, edge=0.05e-6):
     pts, level, t = [(0, lo)], lo, t0
@@ -98,10 +114,16 @@ def deck(c):
     L += [f'VTXs TXs 0 {tx}', f'VTXc TXc 0 PWL(0 {int(c.usb)} {frz:.8g} {int(c.usb)} {frz + 1e-7:.8g} {int(c.usb and not (c.freeze and c.freeze[2] == "z"))})']
     for pin in ('PA', 'PB', 'TX'): L += [f'S{pin} {pin}s {pin} {pin}c 0 PIN', f'De{pin}u {pin} V33 ESD', f'De{pin}d 0 {pin} ESD', f'Cp{pin} {pin} 0 10p', f'Rp{pin} {pin} 0 100meg']
     L += ['DeRXu RX V33 ESD', 'DeRXd 0 RX ESD', 'CpRX RX 0 15p']
-    # the data line and, optionally, another module talking on it
-    L += [f'Rline B 0 {c.load:g}', f'Cline B 0 {c.cap:g}']
-    if c.car and c.direct: L += [f'Vcar K0 0 {seq(c.start, FRAME, c.car_hi, c.car_lo, 6e-6)}', 'Rcar K0 B 5']
-    elif c.car: L += [f'Vcar K0 0 {seq(c.start, FRAME, c.car_hi, c.car_lo, 6e-6)}', f'Rcar K0 K1 {c.car_r:g}', 'Dcar K1 B SI'] + ([f'Voff LO 0 {c.car_lo:g}', 'Roff LO B 15'] if c.car_lo else [])
+    # B is the board's D5/R9 junction. The external source and network load
+    # live on the other side of the lead. Both ends still share a reference.
+    if not c.lead_ohms >= 0:
+        raise ValueError('Invalid DATA lead resistance.')
+    bus = 'dlc' if c.lead_ohms else 'B'
+    if c.lead_ohms and np.isfinite(c.lead_ohms):
+        L.append(f'Rlead B dlc {c.lead_ohms:g}')
+    L += [f'Rline {bus} 0 {c.load:g}', f'Cline {bus} 0 {c.cap:g}']
+    if c.car and c.direct: L += [f'Vcar K0 0 {seq(c.start, c.car_frame, c.car_hi, c.car_lo, 6e-6)}', f'Rcar K0 {bus} 5']
+    elif c.car: L += [f'Vcar K0 0 {seq(c.start, c.car_frame, c.car_hi, c.car_lo, 6e-6)}', f'Rcar K0 K1 {c.car_r:g}', f'Dcar K1 {bus} SI'] + ([f'Voff LO 0 {c.car_lo:g}', f'Roff LO {bus} 15'] if c.car_lo else [])
     for ref, (kind, val, pins) in ALT.get(c.alt, PARTS).items():
         how = f.get(ref); n = list(pins.values()); val = over.get(ref, val)
         if kind == 'R':
@@ -161,7 +183,17 @@ def edges(t, v, up=3.9, dn=3.7):
         elif hi and v[i] <= dn and v[i-1] > dn: out.append(t[i-1] + (t[i]-t[i-1]) * (dn-v[i-1]) / (v[i]-v[i-1])); hi = False
     return np.array(out)
 def timing(r, c, sig='b', **k):
-    m = r['t'] > c.start - 1e-4; e = edges(r['t'][m] * 1e6, r[sig][m], **k); want = np.array(widths(FRAME)); got = np.diff(e)
+    m = r['t'] > c.start - 1e-4
+    e = edges(r['t'][m] * 1e6, r[sig][m], **k)
+    frame = c.car_frame if c.car else FRAME
+    if not frame:
+        return dict(ok=False, why='empty frame')
+    want = np.array(widths(frame))
+    got = np.diff(e)
     if len(got) != len(want): return dict(ok=False, why=f'{len(got)} symbols, wanted {len(want)}')
     s, l = got[1:][want[1:] == 64], got[1:][want[1:] == 128]
-    return dict(ok=bool(163 < got[0] <= 239 and s.min() > 34 and s.max() <= 96 and l.min() > 96 and l.max() <= 163), sof=got[0], short=(s.min(), s.max()), long=(l.min(), l.max()), tx=bool(182 <= got[0] <= 218 and 49 <= s.min() and s.max() <= 79 and 112 <= l.min() and l.max() <= 145))
+    # An external pattern may contain only one kind of data symbol.
+    ok = 163 < got[0] <= 239 and np.all((34 < s) & (s <= 96)) and np.all((96 < l) & (l <= 163))
+    tx = 182 <= got[0] <= 218 and np.all((49 <= s) & (s <= 79)) and np.all((112 <= l) & (l <= 145))
+    return dict(ok=bool(ok), sof=got[0], short=(s.min(), s.max()) if s.size else None,
+                long=(l.min(), l.max()) if l.size else None, tx=bool(tx))

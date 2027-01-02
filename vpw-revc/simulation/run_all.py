@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 def main():
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     from break_every_part import CONDS, faults
-    from sim import NG
+    from sim import NG, FRAME, PINS
 
     if not NG:
         sys.exit("Install ngspice on PATH or set NGSPICE to its absolute executable path.")
@@ -34,6 +34,22 @@ def main():
         errors = [row for row in results if "error" in row[2]]
         if errors:
             sys.exit(f"{len(errors)} incomplete simulations. First failure {errors[0]}")
+        # The same bus waveform can reach or miss GPIO10. Never let a bus
+        # timing pass count as digital reception, even on an unpowered board.
+        for fault, mode, result in results:
+            if mode == "car, no USB" and result["receiver"] is not None:
+                sys.exit(f"Unpowered digital reception reported for {fault}")
+            if mode != "car, idle":
+                continue
+            rx = result["receiver"]
+            if tuple((p["up"], p["down"]) for p in rx) != PINS:
+                sys.exit(f"Missing or duplicated input thresholds for {fault}")
+            if not fault and (not result["bus_ok"] or
+                              not all(p["matched"] and p["edges"] == 8 * len(FRAME) + 2 for p in rx)):
+                sys.exit("Healthy reference failed the bus or GPIO10 check.")
+            if fault == ["R9", "open"] and (not result["bus_ok"] or
+                                            any(p["matched"] or p["edges"] for p in rx)):
+                sys.exit("Open R9 must preserve bus timing and interrupt the GPIO10 path.")
         run("summary.py")
 
 

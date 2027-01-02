@@ -1,0 +1,65 @@
+WRAITH  /  LINK                                         RIVIERA   REV C
+=======================================================================
+
+Start with 01 Open WRAITH Link.cmd. The menu opens without touching USB.
+If you only want to see a recording, the board can remain unplugged.
+
+  1    Rehearse 17 sensor and status readings
+  2    Rehearse a stored-code response
+  3    Review a saved .snapshot.tsv or .codes.tsv
+  4    Check the recorder, images, examples and WRAITH
+  V    Enter vehicle setup for independently checked equipment only
+
+The examples are synthetic. No vehicle files are included. The viewer
+opens one selected file in a separate window. If that window cannot open,
+use WRAITH\WRAITH-Diagnostics.html with Edge and select the saved TSV.
+
+READ THE RESULT
+
+  Mode 01     A sequence of readings taken at different times.
+              3 requests for RPM, coolant temperature and throttle, or
+              17 including monitor readiness and confirmed code count.
+              Missing items have no measured value. A count gives no code.
+
+  Mode 03     One read of stored emissions codes. One response frame
+              can contain up to three codes. Other frames and controllers
+              can exist. No clear, reset or programming command is offered.
+
+  Files       Keep the .tsv, .log and .session.txt together in Records.
+              If stopped early, only the verified prefix may be available.
+              The recorder never automatically restarts a failed request.
+
+ELECTRICAL LIMITS
+
+  This is a prototype, with no galvanic isolation. Vehicle requests drive
+  the physical bus. The previous response and digital echo do not measure
+  connector voltage or establish protection against faults or transients.
+  If voltage, edge timing, release or wiring is unknown, stay in review.
+
+  Only use an independently checked insulated keyed plug, DATA at 2 and
+  signal ground at 5. No contact at 16. No loose wires. Remove the R12
+  desk load. Check the boost setting and transmitter link while detached.
+  Verify output at the detached plug under representative load with an
+  independent instrument. Passive 0 to 1.5 V, active 6.25 to 8 V, clean
+  transitions within 18 microseconds. Do not infer this from the ADC.
+
+ONLY FOR A CHECKED ASSEMBLY
+
+  1    Park safely with brake set. Engine and ignition OFF. Unplug the
+       vehicle connector. Leave only stable USB. Close all other port apps.
+  2    Use V and choose a single operation. Verify the displayed checks.
+       Loading the program resets the S3. Never load with the car attached.
+  3    Wait for READY. Only then attach the vehicle plug with key OFF.
+       Turn key ON, keep engine OFF. Let the dash settle. No driving or
+       cranking. Type only the exact phrase shown to begin. Enter cancels.
+  4    Keep USB on. When the run stops, turn the key OFF. Disconnect the
+       vehicle plug first. Confirm OUT. Wait for the port to close.
+  5    WRAITH reviews the saved file. It receives no serial connection.
+
+  A timeout, reset, crash or interrupted transfer may leave a partial log.
+  Assume a request could have gone out. Never retry automatically. If the
+  console disappears, turn the key off and remove the vehicle plug before
+  touching USB or restarting the program. Keep all files for review.
+
+No Internet connection is needed. Windows x64 preview, unsigned.
+Do not share raw logs publicly.

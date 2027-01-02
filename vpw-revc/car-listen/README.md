@@ -39,6 +39,8 @@ Both are tab-separated and line-buffered under `logs/`. Preserve the matching pa
 
 A missing final summary suggests an interrupted log. The last buffered data may be lost on an abrupt unplug. A rising drop count, malformed UART records or missed heartbeats lower confidence in the capture. Printed module names are tentative interpretations of the third byte of a conventional header. A good CRC alone does not identify the sender. A blank frame file with regular heartbeats may reflect a quiet bus, wrong wiring or missed pulses. Never use the bench transmitter to try to wake a vehicle.
 
+The firmware counts every observed GPIO10 transition, including pulses it cannot decode. The `high_ms` counter samples the level once per millisecond. A short pulse can add two edges and zero high samples. With continuous heartbeats, zero edges and zero high samples, a frame-format or checksum problem alone cannot explain the result. There is no measurement of DATA voltage at the connector during capture. No diagnostic request originates in this program, so the absence of a reply is inconclusive.
+
 ## Source and protocol
 
 Run `python listen.py --image` for a pure file check, `--check` to include storage and USB discovery, `--desk` for the isolated receiver or omit the option for the guided capture. The source shortcut uses PlatformIO's Python. `--build` rebuilds the RAM application using the [shared helper](../../wraith_link/build.py). Review any image difference before updating the SHA-256 constant. The host rejects any other binary before opening the serial port.

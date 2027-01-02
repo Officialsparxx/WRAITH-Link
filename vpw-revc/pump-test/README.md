@@ -23,6 +23,29 @@ Stop on a wiring warning. If the blue wire has been disconnected, the program ma
 
 After a pass, the optional meter hold actively drives the isolated output for up to 30 seconds. It checks the D5/R9 high level. The project's unloaded estimate is 7.3–8.3 V. This is a separate test from idle voltage, and a meter cannot measure short transients or prove compliance. Never enable the hold on a vehicle. The firmware includes a host heartbeat timeout and a ten-minute pump timeout. Do not rely on those protections to contain a wiring or hardware fault.
 
+## Isolated load comparison
+
+The [offline calculator](contact_check.py) compares saved `CHECK ground ok` readings. It uses the weak GPIO10 pull-up in the joint check with the pump off. It never opens a port. The ordinary self-echo path loops back at D5/R9 and can work even if the external lead is open.
+
+The model assumes a detached harness and one isolated 1 kΩ resistor, with no other load, power supply, second board or USB return at the far end. Any fixture changes require power removed and the vehicle completely disconnected. A resistor across a connector attached to the vehicle is outside this check.
+
+| Group | Meaning of the saved readings |
+| --- | --- |
+| Open | No external load on the assembled board and harness |
+| Local | The resistor loads the board DATA junction to its ground, providing a control |
+| Plug | The same resistor loads the two numbered mating contacts at the far end, including both leads |
+| Reopen | Original unloaded state, to check for drift or a persistent short |
+
+For example, these synthetic readings exercise the comparison offline.
+
+```sh
+python contact_check.py --open-mv 660 661 660 --local-mv 427 428 427 --plug-mv 427 427 428 --reopen-mv 661 660 660
+```
+
+With only an open group the tool prints an estimate. It uses R9 + R10 = 14.7 kΩ, R14 + R11 = 10.68 kΩ and the measured open reading to estimate the effective pull-up. ADC error, leakage and the actual supply can shift that estimate. The local control matters more than agreement with the model.
+
+An unloaded result at the plug despite a distinct local change is consistent with an interrupted loop, an incorrect contact or a fixture problem. Matching the local result shows a load change through the selected pair. A resistor is symmetrical, so swapped leads can give the same result. Small series resistances can also be hidden. This comparison cannot prove pin polarity, signal amplitude, VPW decoding or a vehicle response.
+
 ## Diagnostics and development
 
 - `python pump_test.py --joints` loads RAM and checks the joints with the pump off. It still changes pin modes and requires an isolated desk.

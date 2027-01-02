@@ -1,0 +1,88 @@
+WRAITH-Link  |  Riviera first read
+ESP32-S3 Rev C    •    One supported-PID request    •    Windows x64
+
+The first two shortcuts are offline. No COM port is opened.
+
+01   Open desk result
+     Opens the actual detached test in the WRAITH file viewer. Expect
+     electrical echo only, 25 pulse starts, 50 echo transitions and no
+     later edges. This recording contains no vehicle data. For both
+     waveforms choose Compare digital edges, then select
+     Evidence/Rev-C-USB.fixture.log from this folder.
+
+02   Check kit
+     Confirms the controller image, viewer files and both desk records.
+     A passing kit check cannot establish electrical readiness.
+
+03   One read after electrical checks
+     ACTIVE development tool. No loop, no automatic retry. If there is
+     no independent plug measurement, leave this shortcut closed and
+     the vehicle disconnected.
+
+WHAT IS COMPLETE
+
+The ESP ran a single 68 6A F1 01 00 17 frame on an isolated desk. Both
+the outbound control pin and local receiver recorded the correct bits.
+The first-read build uses the same timing and receive code as that test.
+The field identity and arming commands differ. The field image has never
+been run on a vehicle. The circuit is an unprotected prototype.
+
+WHAT IS STILL UNKNOWN
+
+An open lead can pass the local echo test. It cannot establish voltage,
+actual pin assignment, safe signal levels, release at the plug or a working
+connection to the vehicle. The USB voltage simulation is absent here.
+Never substitute a boost setting, a software status or a local echo for a
+measurement at the independent end of the disconnected plug.
+
+ONLY FOR AN ELECTRICALLY CHECKED UNIT
+
+Verify the insulated keyed plug and the final assembly first. The intended
+VPW contact is 2. Signal ground is 5. No other terminal is used. Keep
+pin 16 and all other conductors isolated. No R12 desk load on the car.
+The intended R13 and D5 connection must be present. USB must be stable.
+An independently observed VPW frame under a representative load at the
+disconnected plug should show passive 0–1.5 V, active 6.25–8 V and
+transitions within 18 microseconds, with proper timing and clean release.
+A basic meter cannot capture all of those features. The software cannot
+tell whether the hardware meets these conditions. Do not guess.
+
+THE LATER VEHICLE SEQUENCE
+
+1. Park securely, set the parking brake, engine and key OFF. Keep the
+   vehicle plug out. Close other serial applications. Keep USB connected.
+2. Only on a checked unit, the third shortcut loads the RAM program while
+   disconnected. Check the listed Rev C port before confirming it.
+3. Only after the controller reports idle, connect with the key OFF. Then
+   turn the key ON and leave the engine OFF. No starting or driving.
+4. The final READ prompt accepts one request within 165 seconds. A blank
+   line cancels. The ESP checks idle again. A busy line stops the attempt.
+   The program cannot clear codes, change calibration or continue polling.
+5. After completion, cancellation or any error, switch the key OFF, then
+   disconnect the vehicle plug while leaving USB connected. Confirm the
+   vehicle is disconnected so the app can release the COM port. USB loss,
+   a closed console or reset can end the RAM session unexpectedly.
+6. WRAITH opens the local file after the COM port closes. If the viewer
+   cannot open, use WRAITH/WRAITH-Diagnostics.html and choose One request.
+   Logs/Riviera-<time>.probe.txt holds the summary. Use Compare digital
+   edges and select the same name ending in .probe.log for the trace.
+   An interrupted attempt may have only a log. Preserve everything, even
+   on silence or an incomplete capture. Avoid repeating an uncertain attempt.
+
+READING THE RESULT
+
+A matching reply must be a separate 48 6B 10 41 00 frame with a four-byte
+support mask and correct CRC. The mask describes advertised PIDs. It does
+not contain RPM, temperature, trouble codes or a PCM memory image.
+A live-looking app status cannot prove the PCM responded.
+No echo means the local receive path did not see the first expected edge.
+Echo only means no later edge was observed. Neither establishes a dead PCM.
+A nonmatching reply can be timing, another module or another message.
+
+Use the numbered shortcuts. They launch WRAITH in file mode. Opening
+the desktop executable directly starts the full application instead.
+Keep generic ELM scanners and the older listener closed.
+The normal ELM receiver cannot query PIDs. Never select the isolated bench
+or simulated profiles as a vehicle reader.
+
+See the included README and source archive for limits and references.
