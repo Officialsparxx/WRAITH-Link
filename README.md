@@ -1,37 +1,44 @@
 # WRAITH-Link
 
-Open hardware experiments, ESP32-S3 firmware and offline USB tools for vehicle interfaces. [WRAITH](https://github.com/Officialsparxx/WRAITH) is the separate desktop diagnostics and tuning project.
+WRAITH-Link is an open-source vehicle diagnostic interface. Rev C uses a USB-powered ESP32-S3 to send read-only requests over SAE J1850 VPW and record the replies. Open the recordings in [WRAITH](https://github.com/Officialsparxx/WRAITH) to inspect the raw frames, timing and decoded readings.
 
-**Rev C is an experimental J1850 VPW adapter.** A prototype passed 100 of 100 isolated self-echo messages. The physical interface is still under evaluation. The passive listener can record traffic that is already present. It has no vehicle request, ECU readout or programming command.
+## Verified on a 1997 Buick Riviera
 
-The separate [one-request development kit](vpw-revc/first-read/README.md) includes the isolated desk recording. A supervised Mode 01 PID 00 request on a vehicle returned a separate CRC-valid support reply from source 10 hex. It advertised 17 PIDs. A second, bounded key-on session received all 17 requested readings. Voltage at the loaded plug, electrical protection and sustained reliability remain unverified.
+**Rev C established two-way communication with the Riviera.** On January 2, 2027, we ran two supervised tests on the supercharged 3.8 L model with the car parked, ignition on and engine off.
 
-The new [Windows diagnostics kit](vpw-revc/diagnostics/README.md) includes two offline rehearsals, strict file review and separate vehicle setup. The [stored-code reader](vpw-revc/codes/README.md) has been exercised with synthetic replies. The real snapshot included a code count only. None of the released applications support ECU writes, clearing codes or tuning.
+| Test | What Rev C recorded |
+| --- | --- |
+| [Mode 01 discovery](vpw-revc/first-read/README.md) | The reply to `01 00` came from address `0x10` and listed **17 supported parameter IDs (PIDs)**. |
+| [Mode 01 snapshot](vpw-revc/snapshot/README.md) | Rev C requested each PID once and recorded **17 matching replies in about 15 seconds**. WRAITH verified the checksums of all 34 snapshot frames offline. |
 
-Use **0.1.2 or later**. Earlier previews showed a [false 0.6 V at rest](vpw-revc/README.md#false-06-v-at-rest) on GPIO10. To check the isolated DATA terminal yourself, follow the [idle-voltage diagram](vpw-revc/idle-meter.svg).
+The passive listener saw no traffic during two key-on intervals. After Rev C sent the discovery request, the receive pin picked up the board's own transmission, then a **separate reply 12.61 ms after the echo ended**. The transmit pin stayed idle through all 82 transitions in the reply. We independently decoded those transitions and [verified the response and its checksum](https://github.com/Officialsparxx/WRAITH/blob/main/docs/diagnostic-evidence.md).
+
+Both tests used dedicated RAM programs on one Rev C assembly. The [Windows listener release](https://github.com/Officialsparxx/WRAITH-Link/releases) and [ELM-compatible RX firmware](vpw-revc/elm-serial/README.md) are receive-only. The vehicle snapshot reported a fault count. We tested the separate [Mode 03 stored-code reader](vpw-revc/codes/README.md) with synthetic replies only.
+
+> **Hardware limits.** The two supervised runs established communication on one assembly. Voltage at the loaded connector, protection against electrical faults and sustained operation remain unverified. Keep bench transmitters disconnected from the vehicle and [stay in offline review](vpw-revc/diagnostics/START-HERE.txt) until the electrical checks are complete. No firmware here clears codes, changes a calibration or programs an ECU.
 
 ## Choose a starting point
 
 | Goal | Start here |
 | --- | --- |
-| Prepare a Windows 10 or 11 x64 laptop | [Windows preview releases](https://github.com/Officialsparxx/WRAITH-Link/releases) and [listener instructions](vpw-revc/car-listen/README.md) |
+| Review a snapshot or a stored-code reply | The [Windows diagnostics kit](vpw-revc/diagnostics/README.md) includes two offline rehearsals. Try either without a serial port. |
+| Inspect the read firmware | [Discovery](vpw-revc/first-read/README.md), [3- or 17-item snapshot](vpw-revc/snapshot/README.md) and [single Mode 03 response](vpw-revc/codes/README.md). Each program stops on an error and never retries a request. |
+| Record existing traffic on Windows 10 or 11 x64 | [Passive listener instructions](vpw-revc/car-listen/README.md) and [Windows releases](https://github.com/Officialsparxx/WRAITH-Link/releases) |
 | Review the circuit or check a part | [Rev C hardware](vpw-revc/README.md), [wiring diagram](vpw-revc/wiring-picture.png) and [net list](vpw-revc/simulation/wiring.csv) |
 | Label OBD-II wires | [4 × 6 in label sheet (recommended)](vpw-revc/wire-flags/OBD-II-wire-flags-4x6.pdf) or [3 × 2 in, Letter and A4 sheets](vpw-revc/wire-flags/README.md) |
-| Exercise the adapter off the vehicle | [Bench test](vpw-revc/pump-test/README.md). This program **actively drives DATA**. |
+| Test the adapter on an isolated bench | [Bench test](vpw-revc/pump-test/README.md). The tested assembly received 100 of 100 messages it sent to itself. This program **actively drives DATA**. |
 | Exercise a host with synthetic replies | [USB simulator](firmware/README.md). No vehicle interface is involved. |
 | Check ELM-style serial compatibility | [Rev C RX profile](vpw-revc/elm-serial/README.md). Identification and monitoring only. A separate native test peer provides synthetic replies. |
-| Review Rev C electrical and timing experiments | [ADC window and detached fixtures](vpw-revc/pid00-fixture/README.md). Development tools with no vehicle qualification. |
-| Review the fixed Mode 01 experiments | [First support request](vpw-revc/first-read/README.md) and [bounded snapshot](vpw-revc/snapshot/README.md). The listener and ELM RX profile remain receive-only. |
-| Review saved measurements or stored-code fragments | [Windows diagnostics](vpw-revc/diagnostics/README.md). Opening a file does not open a serial port. |
+| Inspect signal timing and local voltage | [ADC recordings and isolated fixtures](vpw-revc/pid00-fixture/README.md) and [idle-voltage diagram](vpw-revc/idle-meter.svg) |
 | Add an adapter, improve tests or propose a change | [Contributing](CONTRIBUTING.md) |
 
-The laptop ZIP runs without a development environment. Extract it in full, leave the vehicle disconnected and read `START-HERE.txt`. Run **01 Check Laptop** first. It verifies the image, tests the log directory and enumerates compatible USB bridges without opening a serial port. The preview is unsigned.
+For the **passive listener**, use version **0.1.2 or later**. Earlier builds showed a [false 0.6 V at rest](vpw-revc/README.md#false-06-v-at-rest) on GPIO10. Extract the unsigned Windows ZIP in full, leave the vehicle disconnected and read `START-HERE.txt`. Run **01 Check Laptop** first. It verifies the image, tests the log directory and lists compatible USB bridges without opening a serial port.
 
 ### Limits that matter
 
-- **Keep the bench transmitter off the vehicle.** Never drive, request data or program an ECU with this prototype. USB power does not electrically isolate a shared data line.
+- **Do not use Rev C while driving.** USB power does not electrically isolate the data line. Keep the vehicle disconnected for bench work. The [electrical checks](vpw-revc/README.md) still apply to every assembly.
 - A passive program can still be connected through faulty hardware. Resolve unexplained idle voltages, wrong components and exposed metal before considering any connection. Use a fixed, insulated connector and verify the vehicle-specific pinout. Never use loose probe tips in a vehicle socket.
-- The simulator and listener use different protocols. The desktop application cannot open a raw `LISTEN` stream as an ELM adapter. Keep it closed while running these tools.
+- Give one program control of the serial port at a time. The listener records a raw `LISTEN` stream. Open the saved files in [WRAITH's recording viewer](https://github.com/Officialsparxx/WRAITH/blob/main/docs/link-readers.md). ELM clients require the separate RX profile for monitoring.
 - Captures may contain a VIN and other identifying data. Logs stay local. Do not post raw captures.
 
 ## Repository layout
