@@ -4,12 +4,14 @@
 // pin 9 stays high while the pump runs, which keeps the transmitter off.
 #include <stdbool.h>
 #include <stdio.h>
+#include "bootloader_random.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_cpu.h"
+#include "esp_private/regi2c_ctrl.h"
 #include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -43,6 +45,15 @@ static void set_up(gpio_num_t pin, gpio_mode_t mode) {
 static void hold_send_high(void) {
     ESP_ERROR_CHECK(gpio_set_level(SEND, 1));
     set_up(SEND, GPIO_MODE_OUTPUT);
+}
+
+// Startup ties the chip's own 1.1 V reference to the ADC input, to make random numbers. Booting from flash unties it again, but a
+// program loaded into RAM never does that. Left tied, every pin the ADC looks at is pulled toward 1.1 V. Call this before using
+// the ADC. The setting can only be written while its internal bus is on.
+static void untie_adc_reference(void) {
+    regi2c_saradc_enable();
+    bootloader_random_disable();
+    regi2c_saradc_disable();
 }
 
 static void to_adc(adc_channel_t channel) { // also disconnects the pin's output and pulls
@@ -351,6 +362,7 @@ void app_main(void) {
         ESP_ERROR_CHECK(gpio_set_level(pin, 0));
         set_up(pin, GPIO_MODE_OUTPUT);
     }
+    untie_adc_reference();
     const adc_oneshot_unit_init_cfg_t unit = {.unit_id = ADC_UNIT_1};
     ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit, &adc));
     cal_send = calibrate(ADC_CHANNEL_8);

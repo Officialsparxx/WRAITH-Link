@@ -82,30 +82,30 @@ class Window(unittest.TestCase):
         self.assertTrue(e.closed)
 
     def test_bad_rest_never_asks_for_the_car(self):
-        code, text, saved = sit(Esp(rest=1400), (0, ''), (.1, ''))
-        self.assertEqual((code, saved), (1, []))
-        self.assertIn('above the bench limit', text)
-        self.assertNotIn('GROUND to pin 5', text)
+        for rest in (151, 605, 1400):
+            with self.subTest(rest=rest):
+                code, text, saved = sit(Esp(rest=rest), (0, ''), (.1, 'CHECKED'), (.1, ''))
+                self.assertEqual((code, saved), (1, []))
+                self.assertIn(f'{rest / 1000:.3f} V', text)
+                self.assertIn('above 0.150 V', text)
+                self.assertNotIn('LISTENING', text)
+                self.assertNotIn('GROUND to pin 5', text)
 
-    def test_borderline_idle_requires_explicit_confirmation(self):
-        code, text, saved = sit(Esp(rest=605), (0, ''), (.1, ''))
-        self.assertEqual((code, saved), (1, []))
-        self.assertIn('0.605 V', text)
-        self.assertIn('WARNING', text)
-        self.assertNotIn('LISTENING', text)
-        code, text, _ = sit(Esp(rest=605), (0, ''), (.1, 'CHECKED'), (.1, ''), (.3, ''))
+    def test_highest_good_rest_still_records(self):
+        code, text, _ = sit(Esp(rest=150), (0, ''), (.1, ''), (.3, ''))
         self.assertEqual(code, 0)
         self.assertIn('LISTENING', text)
 
-    def test_desk_check_separates_startup_and_idle_voltage(self):
-        e = Esp(rest=607)
-        e.out += b'LISTEN TICK 1 0 0 0\nLISTEN TICK 2 0 0 0\nLISTEN TICK 3 0 0 0\n'
-        code, text, saved = sit(e, (0, ''), desk=True)
-        self.assertEqual((code, saved, e.sent, e.closed), (0, [], b'', True))
-        for item in ('Startup GPIO10', '0.607 V', 'ADC released', 'WARNING', 'Three quiet heartbeats'):
-            self.assertIn(item, text)
-        self.assertNotIn('LISTENING', text)
-        self.assertNotIn('CHECKED', text)
+    def test_desk_check(self):
+        for rest, want in ((2, 0), (607, 1)):
+            with self.subTest(rest=rest):
+                e = Esp(rest=rest)
+                e.out += b'LISTEN TICK 1 0 0 0\nLISTEN TICK 2 0 0 0\nLISTEN TICK 3 0 0 0\n'
+                code, text, saved = sit(e, (0, ''), desk=True)
+                self.assertEqual((code, saved, e.sent, e.closed), (want, [], b'', True))
+                self.assertIn(f'{rest / 1000:.3f} V', text)
+                self.assertEqual('Three quiet heartbeats' in text, want == 0)
+                self.assertNotIn('LISTENING', text)
 
     def test_cancel_before_recording(self):
         code, text, saved = sit(Esp(), (0, ''), (.1, 'q'))

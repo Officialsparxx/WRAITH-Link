@@ -19,6 +19,7 @@ esp_err_t gpio_set_level(int, int); int gpio_get_level(int); esp_err_t gpio_conf
 esp_err_t gpio_pullup_en(int); esp_err_t gpio_pullup_dis(int); esp_err_t gpio_pulldown_en(int); esp_err_t gpio_pulldown_dis(int);
 uint32_t esp_cpu_get_cycle_count(void); uint32_t esp_rom_get_cpu_ticks_per_us(void); void vTaskDelay(int);
 void adc_oneshot_ll_disable_channel(int unit);
+void regi2c_saradc_enable(void); void regi2c_saradc_disable(void); void bootloader_random_disable(void);
 esp_err_t adc_cali_delete_scheme_curve_fitting(int cal);
 esp_err_t adc_oneshot_del_unit(int unit);
 esp_err_t adc_oneshot_config_channel(int, int, const adc_oneshot_chan_cfg_t *);

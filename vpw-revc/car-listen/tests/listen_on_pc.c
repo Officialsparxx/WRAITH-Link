@@ -10,6 +10,11 @@ static void fail(const char *w) { printf("FAIL %s\n", w); exit(1); }
 // Model the S3 driver before ESP-IDF 3df7023. The ADC input stays selected
 // until it is explicitly disconnected, even if the pin becomes a GPIO.
 static int selected, samples, cal_deleted, unit_deleted;
+// The chip's 1.1 V reference starts out tied to the ADC input, and can only be untied while the settings bus is on.
+static int tied = 1, bus;
+void regi2c_saradc_enable(void) { ++bus; }
+void regi2c_saradc_disable(void) { if (--bus < 0) fail("the settings bus was turned off twice"); }
+void bootloader_random_disable(void) { if (bus) tied = 0; }
 void adc_oneshot_ll_disable_channel(int unit) {
     if (unit != ADC_UNIT_1) fail("wrong ADC released");
     selected = 0;
@@ -42,6 +47,7 @@ void vTaskDelay(int ms) { (void)ms; }
 esp_err_t adc_oneshot_config_channel(int a, int c, const adc_oneshot_chan_cfg_t *k) { (void)a; (void)c; (void)k; return 0; }
 esp_err_t adc_oneshot_read(int a, int c, int *raw) {
     if (a != 1 || c != ADC_CHANNEL_9 || unit_deleted || selected) fail("ADC pin held across reads");
+    if (tied || bus) fail("the ADC was used with the 1.1 V reference still tied to it");
     selected = 1;
     ++samples;
     *raw = 7;

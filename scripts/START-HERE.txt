@@ -17,11 +17,10 @@ START AT THE DESK
    No CH343? Check the socket, cable and driver.
 
 3. Run "02 Desk Check.cmd" with the car still disconnected. Enter resets
-   the ESP and loads the receiver into RAM. Expect three quiet heartbeats.
-   Version 0.1.1 releases the analog channel after each startup sample
-   and shuts down the ADC before listening. The printed GPIO10 value
-   comes from startup. Check the external DATA terminal independently
-   with USB power uninterrupted. An uncertain meter contact proves nothing.
+   the ESP and loads the receiver into RAM. Expect a GPIO10 reading close
+   to 0.000 V and three quiet heartbeats. Above 0.150 V it stops, because
+   something is feeding the data wire. Keep the adapter off the car and
+   find out what. Versions before 0.1.2 showed a false 0.6 V here.
    An ESP reset or loss of power clears the listener. Do not reset or
    unplug USB while connected to a vehicle.
 
@@ -30,10 +29,9 @@ STOP HERE IF ANYTHING IS UNRESOLVED
 * A bench loopback pass checks self-echo only. Verify the final assembly,
   including R13 (2.2 kOhm), R14 (680 Ohm), no R12 load, correct polarity,
   secure joints, strain relief and insulation. No bare probes in a socket.
-* GPIO10 is an internal measurement point. Check the actual isolated DATA
-  terminal to adapter GROUND on DC volts with the pump off. Use COM and V.
-  Expect near zero. Stop if the reading is elevated, drifts or is unknown.
-  Resolve any GPIO10 warning separately. CHECKED is not a troubleshooting step.
+* Also check the isolated DATA terminal to adapter GROUND once with a meter,
+  with the pump off. Use DC volts, COM and V. Expect near zero. Stop if the
+  reading is elevated, drifts or is unknown.
 * If J1 opens, open it for passive use with power off. A fixed D5-to-R9
   connection leaves the transmitter attached. A fault can still load the bus.
 * Trace the detached plug and verify the vehicle's own service information.

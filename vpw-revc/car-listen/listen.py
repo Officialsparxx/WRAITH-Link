@@ -26,10 +26,9 @@ if not FROZEN:
 from wraith_link import serial_link as desk  # noqa: E402
 
 IMAGE = HERE / "car_listen.bin"
-IMAGE_SHA256 = "107124675879c24529d451865a4c19939ab316411c932b48d5c2ea0a093270d1"
+IMAGE_SHA256 = "d3724b7aecb99e5c82b4df19abf2649bbc66820d2411aaf99c0c6d5a71f7cfec"
 LOGS = (Path(sys.executable).parent if FROZEN else HERE) / "logs"
-REST_TARGET_MV = 150
-REST_LIMIT_MV = 800
+REST_LIMIT_MV = 150  # the car is disconnected for this reading, so it should be about 0
 # Only the addresses that are well known on GM Class 2. Anything else is shown by its number.
 WHO = {0x10: "engine computer", 0x40: "body computer", 0xF1: "scan tool"}
 GOOD_TO_KNOW = ("  Silence does not mean it is broken. This listener never requests a reply.\n"
@@ -294,20 +293,13 @@ def main():
     print(f"Loading the listener on {port}...")
     ear, rest = connect(port)
     try:
-        print(f"Startup GPIO10 sample with the car disconnected: {rest / 1000:.3f} V.")
-        print("ADC released before listening. Check the DATA tip separately.")
+        print(f"Startup GPIO10 reading with the car disconnected: {rest / 1000:.3f} V. It should be close to 0.")
         if rest > REST_LIMIT_MV:
-            raise desk.Stop("The input is above the bench limit. Keep the vehicle disconnected.")
-        if rest > REST_TARGET_MV:
-            print("WARNING. GPIO10 exceeds the 0.150 V bench target. Keep the car disconnected.\n"
-                  "Use a DC voltmeter at the external tips, black on adapter GROUND, red on DATA.\n"
-                  "A quiet digital input cannot explain a voltage offset.")
+            raise desk.Stop("GPIO10 is above 0.150 V with the car disconnected, so something is feeding the data wire.\n"
+                            "Keep the adapter off the car and check its wiring.")
         if args.desk:
             check_desk(ear)
             return 0
-        if rest > REST_TARGET_MV:
-            if keys.ask("Only if DATA is near zero and you have explained the offset, type CHECKED. Enter stops: ") != "checked":
-                return 1
         if keys.ask("Keep the plug OFF the car. Press Enter to begin recording, or Q to quit: "):
             return 1
         capture(ear, keys, rest)

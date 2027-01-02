@@ -3,7 +3,7 @@ from pathlib import Path
 import re, subprocess, tempfile
 HERE = Path(__file__).resolve().parent
 VSWHERE = r'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'
-HEADERS = 'driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot hal/adc_ll esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'
+HEADERS = 'bootloader_random esp_private/regi2c_ctrl driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot hal/adc_ll esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'
 studio = subprocess.run([VSWHERE, '-latest', '-products', '*', '-property', 'installationPath'], capture_output=True, text=True, check=True).stdout.strip()
 with tempfile.TemporaryDirectory(prefix='pumptest-') as d:
     for name in HEADERS.split():
@@ -18,7 +18,7 @@ cases = {c.split('\n', 1)[0]: c for c in out.split('CASE ')[1:]}
 def has(case, *bits):
     for b in bits: assert b in cases[case], f'{case}: expected {b!r} in\n{cases[case]}'
 assert out.rstrip().endswith('PASS'), out[-1500:]
-has('normal run, stopped from the keyboard', 'PUMP JOINTS good', 'PUMP ON', 'PUMP RUN 1', 'PUMP OFF asked')
+has('normal run, stopped from the keyboard', 'DETAIL 0 0 632 00 0 0 3299 10', 'PUMP JOINTS good', 'PUMP ON', 'PUMP RUN 1', 'PUMP OFF asked')
 has('window closed while running', 'PUMP OFF quiet'); has('left running', 'PUMP RUN 599', 'PUMP OFF time'); has('line goes high while running', 'PUMP OFF line')
 has('R13 missing', 'CHECK r13 bad', 'JOINTS bad', 'PUMP OFF refused', 'never ran'); has('joints touching', 'CHECK apart bad', 'PUMP OFF refused', 'never ran')
 has('joints touching, R13 missing', 'CHECK apart bad', 'CHECK r13 bad', 'never ran'); has('R11 or R14 open', 'CHECK ground skip', 'PUMP ON', 'PUMP OFF asked') # looks the same as the blue wire being off

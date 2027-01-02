@@ -68,9 +68,15 @@ uint32_t esp_rom_get_cpu_ticks_per_us(void) { return 160; }
 void esp_rom_delay_us(uint32_t us) { cycles += us * 160ull; }
 void vTaskDelay(int ms) { cycles += (uint64_t)ms * 160000; }
 esp_err_t adc_oneshot_config_channel(int a, int ch, const adc_oneshot_chan_cfg_t *c) { (void)a; (void)c; out_on[ch + 1] = up[ch + 1] = down[ch + 1] = 0; return 0; }
+// The chip's 1.1 V reference, as the real ESP starts: tied to the ADC input until the program unties it.
+static int tied = 1, bus;
+void regi2c_saradc_enable(void) { ++bus; }
+void regi2c_saradc_disable(void) { if (--bus < 0) fail("the settings bus was turned off twice"); }
+void bootloader_random_disable(void) { if (bus) tied = 0; }
 // Simple divider math for the pins being measured. test_limits.py does the same thing with the full simulated circuit.
-static double volts(int p) {
+static double volts(int p, int adc) {
     double g = 1e-9, i = 0;                 // conductance and current into the joint
+    if (adc && tied) { g += 1 / 8.2e3; i += 1.07 / 8.2e3; } // what the real pins 4 and 10 showed
     if (p == 10 && blue) {
         if (touching) { g += 1 / 680.; i += (out_on[9] ? 3.3 : r13 ? 2.6 : .3) / 680.; }
         else if (grounded) g += 1 / 10680.;
@@ -86,7 +92,7 @@ static double volts(int p) {
     if (down[p]) g += 1 / 45e3;
     return i / g;
 }
-int gpio_get_level(int p) { return volts(p) > 1.65; }
+int gpio_get_level(int p) { return volts(p, 0) > 1.65; }
 // The S3 oneshot driver can leave the previous pad attached between reads.
 static int selected;
 void adc_oneshot_ll_disable_channel(int unit) {
@@ -96,7 +102,7 @@ void adc_oneshot_ll_disable_channel(int unit) {
 esp_err_t adc_oneshot_read(int a, int ch, int *raw) {
     if (a != 1 || selected) fail("ADC pin held across reads");
     selected = 1;
-    *raw = (int)(volts(ch + 1) * 1000);
+    *raw = (int)(volts(ch + 1, 1) * 1000);
     return 0;
 }
 esp_err_t adc_cali_raw_to_voltage(int c, int raw, int *mv) { (void)c; *mv = raw; return 0; }
@@ -115,11 +121,13 @@ static void go(const char *title, int clock, const char *send, double keep, doub
     step = clock; cycles = 1; edges = both_high = send_low = gap_max = high_since = last_keep = 0; gap_min = ~0ull; running = 0;
     for (int i = 0; i < 49; ++i) out_on[i] = level[i] = up[i] = down[i] = 0;
     keys = send; keep_until_s = keep; stop_at_s = stop; line_high_at_s = line; touching = touch; r13 = have_r13; grounded = ground;
+    tied = 1; bus = 0;
     may_send = !!strchr(send, 't'); passed = false; line = 0; sent_at = pump_at = 0;
     printf("CASE %s\n", title);
     if (!setjmp(over)) app_main();
     if (!!send_low != (strchr(send, '0') || (strchr(send, 't') && !blue_off && strcmp(title, "self-test, joints bad")))) fail("pin 9 went low outside the Q3 check, or never did inside it");
     if (selected) fail("ADC channel was left enabled");
+    if (tied || bus) fail("the ADC was used with the 1.1 V reference still tied to it");
     if (both_high) fail("both pump pins were high together");
     if (level[5] || level[15]) fail("a pump pin was left high");
     if (!out_on[9] || !level[9]) fail("pin 9 was not left high");

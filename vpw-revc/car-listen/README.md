@@ -6,22 +6,20 @@ This tool captures existing J1850 VPW traffic on the Rev C ESP32-S3 prototype. T
 
 ## Windows laptop
 
-1. From [Releases](https://github.com/Officialsparxx/WRAITH-Link/releases), get the **Windows x64** ZIP and `SHA256SUMS.txt`. The automatic GitHub source archive is for developers. Compare the output of `Get-FileHash -Algorithm SHA256 .\WRAITH-Link-RevC-0.1.1-windows-x64.zip` with the checksum. Extract the whole ZIP to a writable local directory. Keep the EXE and `_internal` together. The executable is unsigned.
+1. From [Releases](https://github.com/Officialsparxx/WRAITH-Link/releases), get the **Windows x64** ZIP and `SHA256SUMS.txt`. The automatic GitHub source archive is for developers. Compare the output of `Get-FileHash -Algorithm SHA256 .\WRAITH-Link-RevC-0.1.2-windows-x64.zip` with the checksum. Extract the whole ZIP to a writable local directory. Keep the EXE and `_internal` together. The executable is unsigned.
 2. Keep the vehicle disconnected. Close WRAITH and all other serial programs. Disconnect other CH343 devices. Connect the ESP's USB-to-UART port with a data cable. This build accepts VID/PID `1A86:55D3`. The native USB socket is for other applications.
 3. **01 Check Laptop** verifies the pinned RAM image, checks log storage and lists compatible devices without opening a port. Exit 2 means no matching bridge. Check the cable, socket and [WCH driver](https://www.wch-ic.com/downloads/CH343SER_EXE.html).
-4. **02 Desk Check** asks before resetting the ESP, loads the listener and checks three consecutive heartbeats for activity. Keep both leads off the vehicle and isolated throughout. A voltage warning still needs investigation even if all three heartbeats are quiet.
+4. **02 Desk Check** asks before resetting the ESP, loads the listener, checks that GPIO10 rests at 150 mV or less and checks three consecutive heartbeats for activity. Keep both leads off the vehicle and isolated throughout.
 
-### Why the startup voltage and the meter may differ
+### Startup voltage
 
-From preview 0.1.1 the firmware releases the ESP32-S3 ADC channel after each startup sample. It shuts down the ADC before enabling digital listening. Older images could leave that analog path selected throughout the session. Use the updated image for idle checks. See [the measured behavior and driver fix](../README.md#adc-channel-release).
-
-The voltage shown at startup was sampled on **GPIO10 while the ADC was active**. After the heartbeats, an independent DC voltmeter on **DATA relative to adapter GROUND** checks a different node with the ADC off. Keep USB uninterrupted and the car disconnected. Use accessible insulated contacts with a verified meter. A blank display, lost contact or an ESP reset gives an inconclusive result. Avoid bare solder joints. The software cannot read the terminal voltage with its ADC off.
+The listener measures GPIO10 once, with the vehicle disconnected, and then turns the ADC off. The reading should be close to zero. Above 150 mV, which corresponds to about 0.36 V at DATA, the listener stops. Previews before 0.1.2 showed a [false 0.6 V](../README.md#false-06-v-at-rest) here.
 
 ## Before a vehicle connection
 
 - Check the exact [hardware and bench requirements](../README.md). Finish the insulation, connector and strain relief. Confirm an isolated 100/100 self-test on the complete circuit. Keep the 1 kΩ desk load R12 off the vehicle. If J1 is removable, open it with all power disconnected after the bench test. A soldered D5-to-R9 joint leaves the transmitter physically attached.
 - Check idle **DATA to adapter GROUND** with USB on, the pump off and no car. Use a meter on DC volts with leads in COM and V/Ω. Only use accessible test points. GPIO10 is a different electrical node. Investigate an elevated, unstable or unknown idle voltage before proceeding.
-- The software warns above 150 mV at GPIO10 and stops above 800 mV. These are prototype limits. Between them it defaults to cancel. Only use `CHECKED` if you have independently established near-zero idle DATA and explained the GPIO offset. A user confirmation cannot establish electrical safety.
+- If the listener stops because GPIO10 is above 150 mV, something is feeding the data wire. Find the cause before going further. A reading below the limit does not establish electrical safety.
 - Verify J1850 VPW support and the connector against the vehicle service information. Trace the **unpowered, detached** plug. Use a fully insulated, secured plug or fixed breakout. DATA goes to pin 2, signal ground to pin 5. Keep all other pins isolated, including battery pin 16. Do not use loose tips. See [connector orientation](../obd-plug-picture.png).
 
 ## Recording an observation

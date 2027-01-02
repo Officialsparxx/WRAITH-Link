@@ -18,6 +18,7 @@ Give a new adapter its own directory and README. Document its board, power sourc
 - For protocol changes, test incomplete records, restarts, timeouts, interrupted logging and unknown versions. Keep the listener independent of bench transmitter commands.
 - For a circuit revision, update the simulation and wiring table together, regenerate the diagrams and check the generated picture against the table. Report limits and failures as well as successes.
 - If changing firmware, include the reproducible build inputs, compare the resulting image and explain any new GPIO behavior. Review and update the pinned listener hash only after examining a changed build.
+- A program loaded into ESP32-S3 RAM must disconnect the startup entropy source before it uses the ADC. See `untie_adc_reference()` in the Rev C programs and [what happened without it](vpw-revc/README.md#false-06-v-at-rest).
 - For a Windows release, use the [packaging instructions](vpw-revc/car-listen/README.md#building-the-windows-zip) and check the extracted application offline.
 
 Contributions to original project files are submitted under the project's GPL-3.0-or-later terms. Include the source, license and provenance of any redistributable third-party material. Keep proprietary firmware, tuning files, vehicle dumps and credentials out of the repository.

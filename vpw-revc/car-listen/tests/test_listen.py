@@ -26,7 +26,7 @@ class Line:
     def text(self): return '\n'.join(f'{e * 1000:.0f}' for e in self.edges + [self.t + 1.2e6])
 def hx(d): return d.hex().upper()
 with tempfile.TemporaryDirectory(prefix='listen-') as tmp:
-    for name in 'driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot hal/adc_ll esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'.split():
+    for name in 'bootloader_random esp_private/regi2c_ctrl driver/gpio driver/uart esp_adc/adc_cali esp_adc/adc_cali_scheme esp_adc/adc_oneshot hal/adc_ll esp_cpu esp_rom_sys freertos/FreeRTOS freertos/task soc/gpio_reg'.split():
         p = Path(tmp, name + '.h'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text('#include "stubs.h"\n')
     studio = subprocess.run([r'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe', '-latest', '-products', '*', '-property', 'installationPath'], capture_output=True, text=True, check=True).stdout.strip()
     flags = '/nologo /std:c11 /O2 /W3 /WX /D_CRT_SECURE_NO_WARNINGS /DCONFIG_IDF_TARGET_ESP32S3=1 /DCONFIG_APP_BUILD_TYPE_PURE_RAM_APP=1 /DCONFIG_ESP_CONSOLE_UART_DEFAULT=1'

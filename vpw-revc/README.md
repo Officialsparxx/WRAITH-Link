@@ -1,6 +1,6 @@
 # Rev C · J1850 VPW
 
-A USB-powered ESP32-S3 prototype with a resistor-divider receiver and a separately controlled transmitter. One assembled unit heard all 100 messages it sent to itself on an isolated desk. An unexplained idle voltage remains under investigation. **A self-test pass does not qualify the circuit for a vehicle.** No independent vehicle capture, protected transmitter, ECU programming or recovery procedure has been validated.
+A USB-powered ESP32-S3 prototype with a resistor-divider receiver and a separately controlled transmitter. One assembled unit heard all 100 messages it sent to itself on an isolated desk. The [false 0.6 V at rest](#false-06-v-at-rest) in early tests came from the programs and is fixed. **A self-test pass does not qualify the circuit for a vehicle.** No independent vehicle capture, protected transmitter, ECU programming or recovery procedure has been validated.
 
 ## Hardware references
 
@@ -9,7 +9,7 @@ A USB-powered ESP32-S3 prototype with a resistor-divider receiver and a separate
 | [Interactive guide](picture-guide.html) | Download and open locally. Select components and solder joints or follow the assembly sequence. |
 | [Full wiring](wiring-picture.png) and [net list](simulation/wiring.csv) | Check values, bands, polarities and connections. The drawing shows an optional desk load and a removable transmitter link. |
 | [Transistor orientation](transistor-soldering.png) | Compare the package and actual part datasheet before soldering. |
-| [Idle DATA meter connections](idle-meter.svg) | Follow the two external leads with the vehicle disconnected. Use the 0.1.1 or newer listener with the pump off. |
+| [Idle DATA meter connections](idle-meter.svg) | Follow the two external leads with the vehicle disconnected. Use the 0.1.2 or newer listener with the pump off. |
 | [Initial meter setup](meter-check.png) | Isolated initial power setup only. Never leave the temporary jumper installed. |
 | [Desk and fixed wiring](desk-and-car.png) and [plug orientation](obd-plug-picture.png) | Compare connector faces and identify the two intended contacts on a confirmed VPW interface. |
 | [Printable OBD-II wire flags](wire-flags/README.md) | Label both ends of each lead. Use the [4 × 6 in sheet](wire-flags/OBD-II-wire-flags-4x6.pdf), separate 3 × 2 in sheets or plain paper and tape. |
@@ -38,11 +38,25 @@ With only DATA driving the nominal divider, GPIO10 is approximately `DATA × 10.
 
 The desk program uses a 150 mV GPIO10 target and an 800 mV upper bound for its joint check. A 60 mV **change** during the sending-path check is its minimum. These are program thresholds, independent of bus specifications. A successful loopback can mask bias, marginal timing or excessive pin voltage. The next independent checks are idle output under a known isolated load, signal amplitude, release timing, and reception from a known-good VPW source.
 
-### ADC channel release
+### False 0.6 V at rest
 
-ESP-IDF 5.5.3 on the tested ESP32-S3 left ADC1 channel 9 selected after a one-shot read, even when GPIO10 was reconfigured as a digital input. The selected-channel mask was 0x200. The explicit release in [Espressif’s fix](https://github.com/espressif/esp-idf/commit/3df70237a145ca2280cbfa3c78217c8935e3fcb1) brought it back to zero. Both Rev C programs now release the pad after every read. The listener also deletes the ADC unit before listening.
+Early versions of both Rev C programs read about 0.6 V on GPIO10 with nothing connected, and a meter showed 0.53 to 0.6 V where R9 meets D5. The circuit was fine. The ESP32-S3 was feeding the pin itself, for two reasons:
 
-In a USB-only comparison, the same prototype averaged 607 mV on GPIO10 at 12 dB attenuation both with and without release between samples. With release and 2 ms gaps it averaged 608 mV. GPIO10 read low as a digital input in both conditions. This establishes the pad state between readings. It cannot establish the DATA voltage while the ADC is off. Measure that independently, with the adapter isolated, and investigate any bias before a vehicle connection. The warning thresholds remain unchanged.
+- **The chip's 1.1 V reference stayed connected to the ADC input.** ESP-IDF connects it at startup to make random numbers, and [requires it to be disconnected before the ADC is used](https://docs.espressif.com/projects/esp-idf/en/v5.5.3/esp32s3/api-reference/system/random.html). Booting from flash does that. A program loaded into RAM skips the step, so both programs now do it themselves.
+- **The pin stayed connected to the ADC after a reading.** ESP-IDF 5.5.3 left the channel selected, so the voltage stayed on the wire. Both programs now release the pin after every reading, as in [Espressif's fix](https://github.com/espressif/esp-idf/commit/3df70237a145ca2280cbfa3c78217c8935e3fcb1), and the listener turns the ADC off before it listens.
+
+Measured on the assembled prototype on January 1, 2027, on USB power with no vehicle connected:
+
+| Reading | Reference connected | Reference disconnected |
+| --- | --- | --- |
+| GPIO10, no pull | 609 mV | 0 mV |
+| GPIO10, internal pull-down | 509 mV | 0 mV |
+| GPIO10, internal pull-up | 930 mV | 762 mV |
+| GPIO4 (not wired), no pull | 1070 mV | 41 mV |
+| GPIO4 (not wired), internal pull-up | 2173 mV | 3098 mV |
+| Sending-path change in the self-test | 66 mV | 322 mV |
+
+The self-test heard 100 of 100 messages both times. Reception was affected too. In the model, a 6.25 V signal gives 1.95 V at GPIO10 while the pin stays connected to the reference, and 2.62 V with both fixes. At a 3.3 V supply the chip guarantees a high level from 2.475 V.
 
 ### What the model shows
 

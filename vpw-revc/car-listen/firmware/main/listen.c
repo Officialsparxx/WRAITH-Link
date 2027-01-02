@@ -5,12 +5,14 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include "bootloader_random.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_cpu.h"
+#include "esp_private/regi2c_ctrl.h"
 #include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -87,7 +89,17 @@ static void pulse(bool was_up, uint32_t us, uint32_t ms) {
     }
 }
 
+// Startup ties the chip's own 1.1 V reference to the ADC input, to make random numbers. Booting from flash unties it again, but a
+// program loaded into RAM never does that. Left tied, every pin the ADC looks at is pulled toward 1.1 V. Call this before using
+// the ADC. The setting can only be written while its internal bus is on.
+static void untie_adc_reference(void) {
+    regi2c_saradc_enable();
+    bootloader_random_disable();
+    regi2c_saradc_disable();
+}
+
 static int rest_mv(void) {
+    untie_adc_reference();
     adc_oneshot_unit_handle_t adc;
     adc_cali_handle_t cal;
     const adc_oneshot_unit_init_cfg_t unit = {.unit_id = ADC_UNIT_1};
