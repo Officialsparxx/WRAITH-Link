@@ -1,0 +1,8 @@
+if(WRAITH_SCOPE)
+    set(TEST_SOURCE "scope.c")
+elseif(WRAITH_PULSE)
+    set(TEST_SOURCE "pulse.c")
+else()
+    set(TEST_SOURCE "fixture.c")
+endif()
+idf_component_register(SRCS "${TEST_SOURCE}" PRIV_REQUIRES bootloader_support esp_adc esp_driver_gpio esp_driver_uart esp_hw_support esp_rom hal)

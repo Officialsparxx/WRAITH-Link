@@ -17,8 +17,23 @@ def go(job):
             last=lambda v:(lambda o:float((t[o[-1]]-c.start)*1e3) if len(o) else 0.0)(np.flatnonzero(b>v))
             return f,cond,dict(rel=last(3.5),rest=last(1.5),end=float(b[-1]),bmax=float(r['b'].max()),rx=float(r['rx'].max()),over9=float((r['tx']-r['v33'])[a].max()))
         if cond in('car, idle','car, no USB'):
-            c=Case('c',fault=f,car=True,send=False,pump=False,usb=cond=='car, idle',start=.001,stop=.0115,step=4e-6,**MID); r=run(c,('t','b','rx')); m=(r['t']>c.start+60e-6)&(r['t']<c.start+180e-6); q=r['t']>c.stop-3e-4
-            t=timing(r,c); return f,cond,dict(ok=bool(t['ok']),high=float(np.median(r['b'][m])),low=float(np.abs(r['b'][q]).max()),bmax=float(r['b'].max()),rx=float(r['rx'].max()))
+            c = Case('c', fault=f, car=True, send=False, pump=False, usb=cond=='car, idle',
+                     start=.001, stop=.0115, step=4e-6, **MID)
+            r = run(c, ('t','b','rx','v33'))
+            m = (r['t'] > c.start+60e-6) & (r['t'] < c.start+180e-6)
+            q = r['t'] > c.stop-3e-4
+            # Bus timing can pass even with no signal at GPIO10. Never
+            # assign a digital reception result to an unpowered ESP.
+            result = dict(bus_ok=bool(timing(r, c)['ok']), high=float(np.median(r['b'][m])),
+                          low=float(np.abs(r['b'][q]).max()), bmax=float(r['b'].max()),
+                          rx=float(r['rx'].max()), receiver=None)
+            if c.usb:
+                result['receiver'] = []
+                for up, down in PINS:
+                    transitions = rx_edges(r, c, up, down)
+                    result['receiver'].append(dict(up=up, down=down, edges=len(transitions),
+                                                    matched=matches_frame(transitions, c.car_frame)))
+            return f, cond, result
         if cond=='running, quiet':  # the ESP is fine and keeps pulsing, and is not sending anything
             c=Case('q',fault=f,warm=True,send=False,vset=SET,start=.003,stop=.030,step=20e-6,**MID); r=run(c,('t','b','rx','v33')); q=r['t']>c.stop-1e-3; return f,cond,dict(held=float(np.median(r['b'][q])),pin=float(np.median(r['rx'][q]/r['v33'][q])))
         c=Case('s',fault=f,warm=True,vset=SET,start=.003,stop=.0135,step=4e-6,**MID); r=run(c,('t','b','rx','v33')); t=timing(r,c); m=(r['t']>c.start+60e-6)&(r['t']<c.start+180e-6)

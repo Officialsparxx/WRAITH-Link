@@ -1,0 +1,45 @@
+WRAITH   /   Riviera   /   Key-on visit
+
+Both the recorder and the WRAITH viewer work offline.
+
+TODAY   1 - Record key-on - receive only
+
+This records weak signals the digital listener could have missed. It cannot
+send a diagnostic request. A quiet result does not establish a PCM fault.
+The most recent desk pulse clipped the board's ADC. Output voltage at the
+plug remains unknown. Previous passive connections did not test that output.
+
+  1   Park, set the parking brake and leave key and engine OFF. Use laptop
+      battery power. Close WRAITH and all serial or scanner apps.
+  2   Only the known insulated keyed Rev C 2/5 plug is appropriate.
+      DATA 2, signal return 5. No other contacts. No R12 desk load.
+      If wiring, idle voltage or hardware condition is uncertain, stop.
+      Avoid loose leads. Do not add battery voltage or change grounds.
+  3   Leave the vehicle plug OUT. Attach USB. Open the numbered recorder.
+      Confirm the port shown only if it is your Rev C, for example COM4.
+      Wait for BOTH programs to load. A READY line is too early.
+  4   At CAPTURING, attach the vehicle plug with key OFF. Turn key ON,
+      engine OFF. No cranking. The window ends on the first input event
+      or after about 28 seconds. The trigger may occur during attachment.
+  5   At KEY OFF, switch off, remove the vehicle plug, then type OUT.
+      Keep USB attached until the console releases it. On an error,
+      warning or reset, key OFF and vehicle plug out before anything else.
+      Do not restart or open another serial tool with the vehicle attached.
+
+AFTER   The Records folder holds .scope.txt plus .visit.log. Keep both.
+Open Review files in WRAITH.html in Edge, choose WRAITH-Link input scope,
+then Open scope file and select the .scope.txt. A trigger need not be a
+frame. A vehicle identifier cannot be inferred from these observations.
+Reference contains only the disconnected desk trace and supporting notes.
+
+THE SEPARATE REQUEST   Tools / First Read / START-HERE.txt
+
+That launcher is for an independently checked transmitter only. Its fixed
+01 00 asks for the list of supported PIDs. It drives the wire. This board's
+peak and release at the loaded plug are still unverified. Leave that launcher
+closed while those checks are unknown. Do not attest to a check based on
+the desk echo, the ADC reading or lack of previous symptoms.
+
+No software can sense the actual connector, guarantee protection or tell
+whether the car was connected. Both board programs here run from RAM.
+A reset or power loss may start whatever program is installed in flash.

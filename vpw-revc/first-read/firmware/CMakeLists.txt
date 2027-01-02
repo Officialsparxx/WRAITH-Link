@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.16)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+# No default active image. Each build has one fixed role.
+if(WL_ROLE STREQUAL "timer")
+    project(wl_timer)
+elseif(WL_ROLE STREQUAL "bench")
+    project(wl_bench)
+elseif(WL_ROLE STREQUAL "probe")
+    project(wl_probe)
+else()
+    message(FATAL_ERROR "Pick exactly one role in an empty build directory")
+endif()

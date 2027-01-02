@@ -7,10 +7,17 @@ for label,cs in (('ESP frozen while sending',FZ),('ESP resets',['zzz']),('USB pu
     print(f"{label:26} under 3.5 V: healthy {ok[0]:.1f} ms, slowest {w[0][0]:.1f} ms ({name(w[0][3])}), next {[(name(f),round(r,1)) for r,_,_,f in w[1:4]]} | under 1.5 V: healthy {ok[1]:.1f} ms, slowest {lo[1]:.1f} ms ({name(lo[3])}) | never frees: {[name(f) for r,r2,e,f in w if r2>149] or 'none'} | highest leftover {max(x[2] for x in w):.2f} V")
 print('pin 9 above 3V3 when the ESP resets: healthy %+.2f V, worst fault %+.2f V (%s)'%(D[((),'zzz')]['over9'],*max((D[(f,'zzz')]['over9'],name(f)) for f in F)))
 for c in ('car, idle','car, no USB'):
-    print(f"other modules, adapter {c[5:]:7} unreadable: {[name(f) for f in F if not D[(f,c)]['ok']] or 'none'} | weakened below 6 V: {[(name(f),round(D[(f,c)]['high'],2)) for f in F if D[(f,c)]['high']<6]} | healthy {D[((),c)]['high']:.2f} V")
+    print(f"other modules, adapter {c[5:]:7} bus timing failures: {[name(f) for f in F if not D[(f,c)]['bus_ok']] or 'none'} | weakened below 6 V: {[(name(f),round(D[(f,c)]['high'],2)) for f in F if D[(f,c)]['high']<6]} | healthy {D[((),c)]['high']:.2f} V")
 # Readable traffic does not rule out electrical damage. Compare GPIO10 with
 # VDD + 0.3 V only in the powered receive case, where VDD is nominally 3.3 V.
 idle = 'car, idle'
+receivers = {f: D[(f, idle)]['receiver'] for f in F}
+print('Powered GPIO10, zero transitions at every modeled threshold:',
+      [name(f) for f, traces in receivers.items() if not any(t['edges'] for t in traces)] or 'none')
+print('Powered GPIO10, frame mismatch (matches/threshold pairs):',
+      [(name(f), sum(t['matched'] for t in traces), len(traces))
+       for f, traces in receivers.items() if not all(t['matched'] for t in traces)] or 'none')
+print('Unpowered GPIO10 has no digital reception result.')
 print(f"Passive GPIO10, nominal case {D[((), idle)]['rx']:.3f} V peak")
 print("Passive GPIO10 peaks above 3.6 V (modeled):",
       [(name(f), round(D[(f, idle)]['rx'], 3)) for f in G if D[(f, idle)]['rx'] > 3.6] or 'none')
