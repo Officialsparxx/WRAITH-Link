@@ -12,6 +12,7 @@ A USB-powered ESP32-S3 prototype with a resistor-divider receiver and a separate
 | [Idle DATA meter connections](idle-meter.svg) | Follow the two external leads with the vehicle disconnected. Use the 0.1.1 or newer listener with the pump off. |
 | [Initial meter setup](meter-check.png) | Isolated initial power setup only. Never leave the temporary jumper installed. |
 | [Desk and fixed wiring](desk-and-car.png) and [plug orientation](obd-plug-picture.png) | Compare connector faces and identify the two intended contacts on a confirmed VPW interface. |
+| [Printable OBD-II wire flags](wire-flags/README.md) | Label both ends of each lead. Use the [4 × 6 in sheet](wire-flags/OBD-II-wire-flags-4x6.pdf), separate 3 × 2 in sheets or plain paper and tape. |
 | [Bench test](pump-test/README.md) | Active, isolated self-test only. Leave every vehicle lead disconnected. |
 | [Passive listener](car-listen/README.md) | Separate receiver firmware and host, plus the Windows package instructions. |
 

@@ -14,6 +14,10 @@ The packaged listener uses [Python](https://www.python.org/), [pySerial](https:/
 
 The diagrams include embedded [Fira Sans](https://github.com/google/fonts/tree/main/ofl/firasans) and [Fira Sans Condensed](https://github.com/google/fonts/tree/main/ofl/firasanscondensed) fonts under the SIL Open Font License 1.1. See both OFL notices in `licenses`. Chrome and Playwright are used to render printable diagrams and are installed separately.
 
+## Wire flags
+
+The [printable wire flags](vpw-revc/wire-flags/) embed subsets of DM Sans and Exo 2. The [source fonts](vpw-revc/wire-flags/source/fonts/) are the unmodified Latin WOFF files from [@fontsource/dm-sans 5.3.0](https://www.npmjs.com/package/@fontsource/dm-sans/v/5.3.0) and [@fontsource/exo-2 5.3.0](https://www.npmjs.com/package/@fontsource/exo-2/v/5.3.0). See the SIL Open Font License 1.1 notices for [DM Sans](licenses/DM-Sans-OFL.txt) and [Exo 2](licenses/Exo-2-OFL.txt). The [generator and check tools](vpw-revc/wire-flags/source/README.md) use separately installed dependencies.
+
 ## USB simulator
 
 The optional simulator firmware uses PlatformIO and Arduino-ESP32. The repository supplies the simulator sources. Their external build tools and libraries retain their respective licenses.

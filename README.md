@@ -12,6 +12,7 @@ Use **0.1.1 or later** for new desk checks. It [releases the ADC input](vpw-revc
 | --- | --- |
 | Prepare a Windows 10 or 11 x64 laptop | [Windows preview releases](https://github.com/Officialsparxx/WRAITH-Link/releases) and [listener instructions](vpw-revc/car-listen/README.md) |
 | Review the circuit or check a part | [Rev C hardware](vpw-revc/README.md), [wiring diagram](vpw-revc/wiring-picture.png) and [net list](vpw-revc/simulation/wiring.csv) |
+| Label OBD-II wires | [4 × 6 in label sheet (recommended)](vpw-revc/wire-flags/OBD-II-wire-flags-4x6.pdf) or [3 × 2 in, Letter and A4 sheets](vpw-revc/wire-flags/README.md) |
 | Exercise the adapter off the vehicle | [Bench test](vpw-revc/pump-test/README.md). This program **actively drives DATA**. |
 | Exercise a host with synthetic replies | [USB simulator](firmware/README.md). No vehicle interface is involved. |
 | Add an adapter, improve tests or propose a change | [Contributing](CONTRIBUTING.md) |
